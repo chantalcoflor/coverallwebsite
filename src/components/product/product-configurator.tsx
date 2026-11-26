@@ -366,6 +366,7 @@ export function PurchasePanel() {
       code: product.code,
       name: product.name,
       unit: variant.unit,
+      imageUrl: product.imageUrl,
       variantKind: variant.kind,
       variantName: variant.name,
       colorName: !product.hasColorSwatches

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 import { mainNav } from "@/config/nav";
 import { cn } from "@/lib/utils";
@@ -10,8 +11,20 @@ export function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Reading the URL needs a Suspense boundary; the fallback is the same menu, unhighlighted. */
 export function NavLinks() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<NavList pathname="" />}>
+      <ActiveNavLinks />
+    </Suspense>
+  );
+}
+
+function ActiveNavLinks() {
+  return <NavList pathname={usePathname()} />;
+}
+
+function NavList({ pathname }: { pathname: string }) {
   return (
     <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
       {mainNav.map((item) => {

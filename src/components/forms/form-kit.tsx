@@ -214,8 +214,14 @@ export function SelectField<T extends FieldValues, O extends FieldValues>({
   required,
   className,
   options,
+  labels,
   placeholder = "Choose…",
-}: FieldProps<T, O> & { options: readonly string[]; placeholder?: string }) {
+}: FieldProps<T, O> & {
+  options: readonly string[];
+  /** Display text per option value (defaults to the value itself) */
+  labels?: Readonly<Record<string, string>>;
+  placeholder?: string;
+}) {
   const id = useId();
   const error = errorOf(form, name);
   return (
@@ -236,7 +242,7 @@ export function SelectField<T extends FieldValues, O extends FieldValues>({
         <option value="">{placeholder}</option>
         {options.map((o) => (
           <option key={o} value={o}>
-            {o}
+            {labels?.[o] ?? o}
           </option>
         ))}
       </select>

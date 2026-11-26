@@ -16,6 +16,8 @@ export interface CartLine {
   code: string | null;
   name: string;
   unit: string;
+  /** Product photo (null → drawn can/sack) */
+  imageUrl?: string | null;
   variantKind: VariantKindName;
   variantName: string;
   /** "White", "Black", a named factory color, or null for non-swatch products */

@@ -1,5 +1,32 @@
 # Changelog
 
+## Stage 4 — Basket and checkout (2026-11-27)
+
+- **Basket page** (`/basket`): lines with photo, color swatch and code, quantity steppers,
+  remove, subtotal and a sticky summary. Basket lines now carry the product photo.
+- **Checkout** (`/checkout`), four steps with a live order summary:
+  1. Your details — name, company, email, Philippine mobile (normalized to +639…),
+     customer type, TIN.
+  2. Delivery or free pick-up — PSGC Region → Province → City → Barangay dropdowns, street,
+     ZIP, landmark, receiver and preferred date; the delivery zone and fee show as soon as the
+     area is chosen.
+  3. Payment — only the methods allowed for the order (COD only in zones that allow it,
+     pay-on-pick-up only for pick-up, online payment only when PayMongo is configured).
+  4. Review — summary, notes, agreement to the terms.
+- **Order placement** (server action): honeypot, rate limit, optional Turnstile, full
+  validation, repricing from the database, color checks, PSGC address verification, zone and
+  payment-method rules, minimum order, VAT-inclusive totals; creates the order, its items and
+  the first status-history entry. Lines the server rejects are shown next to the item.
+- **Order page** (`/order/<token>`): status, payment status, next steps per payment method
+  (bank details for transfers), items, totals, delivery/pick-up details and a timeline.
+- `/api/psgc`: cached address lists; store settings and delivery zones read from the database
+  with config fallbacks (`src/lib/settings.ts`).
+- Header navigation moved behind a Suspense boundary (needed for pages with unknown URLs).
+- Local builds prerender with one worker when `DATABASE_POOL_MAX` is set; idle database
+  connections close after 1 s locally.
+- Tests: `tests/unit/checkout.test.ts` — phone normalization, zone matching, VAT math, payment
+  rules, checkout schema (105 tests total).
+
 ## Stage 3 — Storefront (2026-11-27)
 
 ### Pages

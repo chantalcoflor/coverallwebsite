@@ -3,7 +3,7 @@
 Online store and inquiry gateway for **Coverall Preventive Products and Maintenance Inc.**
 Replaces the WordPress.com site at coverallincorporatedcom.wordpress.com.
 
-> Status: **Stage 3 — storefront** complete. Next: Stage 4 (basket page and checkout).
+> Status: **Stage 4 — basket and checkout** complete. Next: Stage 5 (PayMongo payments).
 > See [docs/CHANGELOG.md](docs/CHANGELOG.md) for what each stage added.
 
 The site has **no user accounts**. Customers order and inquire as guests; orders and leads are
@@ -35,7 +35,9 @@ set `DATABASE_POOL_MAX="1"` in `.env.local` (the embedded dev database prefers o
 **If pages show `ConnectionClosed`:** the local `prisma dev` database has wedged (this happens
 when a process holding a connection is killed). Stop the `db:start` terminal, start it again,
 then restart `npm run dev`. If the browser keeps reloading in dev, stop the dev server, delete
-the `.next` folder and start it again. Neither issue affects production.
+the `.next` folder and start it again. Neither issue affects production. With
+`DATABASE_POOL_MAX` set, `npm run build` prerenders with one worker so the local database
+isn't overloaded.
 
 ## Scripts
 
@@ -98,6 +100,24 @@ npx tsx scripts/product-images/export-products.ts > scripts/product-images/produ
 python scripts/product-images/make_cans.py
 npm run db:seed
 ```
+
+## Checkout and orders
+
+`/basket` → `/checkout` (4 steps: details, delivery, payment, review) → `/order/<token>`.
+
+- **No prices from the browser are trusted.** The server reprices every line from the database,
+  re-checks availability and colors, merges duplicate lines, and computes VAT-inclusive
+  totals (`src/lib/checkout/rules.ts`, `src/lib/orders/place-order.ts`).
+- **Address:** Region → Province → City/Municipality → Barangay from the PSGC lists
+  (`/api/psgc`, cached for a week from psgc.gitlab.io). The server re-verifies the chain and
+  stores the 10-digit PSGC codes and names. Metro Manila has no province step.
+- **Delivery zones** (`DeliveryZone` table, seeded from `src/config/store.ts`): a province match
+  wins over a region match, so Cavite gets the Cavite rate. A zone with no fee (Visayas /
+  Mindanao) is "quoted after the order".
+- **Payment methods:** online (PayMongo, shown only when configured — Stage 5), bank transfer,
+  cash on delivery (zones that allow it), pay on pick-up.
+- **Order numbers** `CPPMI-YYYYMMDD-NNNN` (Philippine date, atomic daily counter). The
+  confirmation page is reached by an unguessable 32-character link token, not the order id.
 
 ## Inquiry forms
 

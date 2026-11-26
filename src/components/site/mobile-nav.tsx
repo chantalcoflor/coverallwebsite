@@ -4,7 +4,7 @@ import { Menu, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { mainNav, secondaryNav } from "@/config/nav";
@@ -13,9 +13,21 @@ import { cn } from "@/lib/utils";
 
 import { isActivePath } from "./nav-links";
 
+/** Reading the URL needs a Suspense boundary; the fallback is the same menu, unhighlighted. */
 export function MobileNav() {
+  return (
+    <Suspense fallback={<MobileMenu pathname="" />}>
+      <ActiveMobileMenu />
+    </Suspense>
+  );
+}
+
+function ActiveMobileMenu() {
+  return <MobileMenu pathname={usePathname()} />;
+}
+
+function MobileMenu({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

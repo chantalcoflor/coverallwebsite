@@ -64,7 +64,9 @@ export function CartDrawer() {
                     code={line.code}
                     name={line.name}
                     unit={line.unit}
+                    imageUrl={line.imageUrl}
                     tint={line.colorHex}
+                    sizes="80px"
                     className="size-20 shrink-0 rounded-xl"
                   />
                   <div className="min-w-0 flex-1">
