@@ -1,0 +1,780 @@
+// CPPMI — Coverall Preventive Products and Maintenance Inc.
+// Prisma schema (PostgreSQL in every environment; local dev uses `prisma dev`).
+//
+// Conventions
+// - All money is stored as integer CENTAVOS (₱1.00 = 100). Never floats.
+// - Orders/items keep a SNAPSHOT of product, price and customer data at the time of
+//   purchase so later catalog edits never rewrite history.
+// - Outbound side effects (emails, CRM webhooks) go through outbox tables
+//   (EmailLog, CrmEvent) with retry counters, so a failed send never loses an order.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Auth & accounts (Auth.js / NextAuth v5 adapter models + roles)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  STAFF
+  DEALER // approved dealer: sees dealer price tier
+  CUSTOMER
+}
+
+model User {
+  id               String    @id @default(cuid())
+  name             String?
+  email            String    @unique
+  emailVerified    DateTime?
+  image            String?
+  passwordHash     String? // null for Google-only accounts
+  role             Role      @default(CUSTOMER)
+  phone            String?
+  company          String?
+  dealerApprovedAt DateTime?
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  addresses     Address[]
+  orders        Order[]
+  statusChanges OrderStatusHistory[]
+  leadsAssigned Lead[]               @relation("LeadAssignee")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+/// Saved customer addresses. PSGC codes + names are both stored so addresses still
+/// render if the PSGC dataset changes.
+model Address {
+  id            String   @id @default(cuid())
+  userId        String
+  label         String? // "Home", "Warehouse", "Site – Tagaytay"
+  recipientName String
+  phone         String
+  regionCode    String
+  regionName    String
+  provinceCode  String?
+  provinceName  String?
+  cityCode      String
+  cityName      String
+  barangayCode  String
+  barangayName  String
+  street        String
+  landmark      String?
+  postalCode    String?
+  isDefault     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Catalog
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Category {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  imageUrl    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id               String  @id @default(cuid())
+  /// Factory code, e.g. "C-LX01". Nullable: some items (Accelerator, Silica Sand) have none.
+  code             String? @unique
+  slug             String  @unique
+  name             String
+  categoryId       String
+  shortDescription String?
+  description      String? @db.Text
+  /// Default selling unit label: "gal", "liter", "kg", "bag (20 kg)", "bag".
+  unit             String
+
+  /// true → no Add to Basket; show "Get Quote" (price-less catalog item).
+  isQuoteOnly          Boolean @default(false)
+  /// true → White / Black / Custom swatches are shown and a color is REQUIRED.
+  hasColorSwatches     Boolean @default(false)
+  /// Shows the "Bulk / project pricing available" badge.
+  bulkPricingAvailable Boolean @default(true)
+  isActive             Boolean @default(true) // visible in shop
+  isAvailable          Boolean @default(true) // in stock / orderable
+  isFeatured           Boolean @default(false)
+  sortOrder            Int     @default(0)
+
+  /// Coverage calculator: sqm covered per unit per coat. null → calculator hidden.
+  /// TODO: client to fill in per product.
+  coverageSqmPerUnit Float?
+  tdsUrl             String? // Technical Data Sheet
+  sdsUrl             String? // Safety Data Sheet
+
+  metaTitle       String?
+  metaDescription String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  category         Category           @relation(fields: [categoryId], references: [id])
+  variants         ProductVariant[]
+  colors           ProductColor[]
+  images           ProductImage[]
+  reviews          Review[]
+  orderItems       OrderItem[]
+  quoteItems       QuoteRequestItem[]
+  paintSystemSteps PaintSystemStep[]
+
+  @@index([categoryId])
+  @@index([isActive, sortOrder])
+}
+
+enum VariantKind {
+  STANDARD // non-swatch product: the single sellable variant
+  WHITE
+  BLACK
+  CUSTOM // any named factory color or customer color code
+}
+
+/// Sellable price points. Swatch products get WHITE, BLACK and CUSTOM variants
+/// (range rule: White/Black = low end, Custom = high end). Other products get one
+/// STANDARD variant. Extra pack sizes (e.g. pail vs gal) can be added as more rows.
+model ProductVariant {
+  id                  String      @id @default(cuid())
+  productId           String
+  kind                VariantKind
+  name                String // "White", "Black", "Custom Color", "Standard"
+  sku                 String      @unique // e.g. "C-LX01-WHT-GAL"
+  /// Optional unit override for this variant (falls back to Product.unit).
+  unit                String?
+  /// null → Request a Quote for this variant.
+  priceCentavos       Int?
+  /// Price shown to logged-in approved dealers. null → same as priceCentavos.
+  dealerPriceCentavos Int?
+  isAvailable         Boolean     @default(true)
+  sortOrder           Int         @default(0)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+/// Named factory colors offered under the "Custom Color" swatch.
+model ProductColor {
+  id        String   @id @default(cuid())
+  productId String
+  name      String // "Baguio Green"
+  /// Approximate display hex for the preview tint. Editable in admin.
+  hex       String
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, name])
+}
+
+model ProductImage {
+  id        String @id @default(cuid())
+  productId String
+  url       String
+  alt       String
+  sortOrder Int    @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+/// Only admin-approved reviews are shown. Never seed fake reviews.
+model Review {
+  id          String    @id @default(cuid())
+  productId   String?
+  authorName  String
+  authorEmail String?
+  company     String?
+  rating      Int // 1–5
+  body        String    @db.Text
+  isApproved  Boolean   @default(false)
+  approvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([isApproved, createdAt])
+}
+
+// ── Paint system recommender (editable rules) ───────────────────────────────
+
+model PaintSystem {
+  id          String   @id @default(cuid())
+  /// Surface key, e.g. "concrete-roof", "steel-structure", "floor", "water-tank", "high-temp".
+  surface     String
+  title       String
+  description String?  @db.Text
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  steps PaintSystemStep[]
+
+  @@index([surface])
+}
+
+enum PaintSystemRole {
+  SURFACE_PREP
+  SEALER
+  PRIMER
+  INTERMEDIATE
+  TOPCOAT
+  WATERPROOFING
+}
+
+model PaintSystemStep {
+  id            String          @id @default(cuid())
+  paintSystemId String
+  productId     String
+  role          PaintSystemRole
+  coats         Int?
+  note          String?
+  sortOrder     Int             @default(0)
+
+  paintSystem PaintSystem @relation(fields: [paintSystemId], references: [id], onDelete: Cascade)
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([paintSystemId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Orders & payments
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  CONFIRMED
+  PROCESSING // mixing / tinting
+  READY_FOR_PICKUP
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  PAYMONGO // cards, GCash, Maya, GrabPay, ShopeePay, QR Ph, online banking
+  BANK_TRANSFER
+  COD
+  PAY_ON_PICKUP
+}
+
+enum PaymentStatus {
+  UNPAID
+  AWAITING_VERIFICATION // bank transfer proof uploaded
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum FulfillmentType {
+  DELIVERY
+  PICKUP
+}
+
+enum CustomerType {
+  HOMEOWNER
+  CONTRACTOR
+  COMPANY
+  DEALER
+}
+
+enum VatMode {
+  INCLUSIVE
+  EXCLUSIVE
+}
+
+model Order {
+  id          String @id @default(cuid())
+  /// CPPMI-YYYYMMDD-XXXX (Asia/Manila date, daily sequence from DailyCounter)
+  orderNumber String @unique
+  /// Random token for the confirmation page link (unguessable; not the order id).
+  publicToken String @unique @default(cuid())
+
+  status        OrderStatus     @default(PENDING_PAYMENT)
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus   @default(UNPAID)
+  fulfillment   FulfillmentType
+
+  // Customer snapshot
+  userId       String?
+  customerName String
+  company      String?
+  email        String
+  phone        String // normalized +639XXXXXXXXX
+  customerType CustomerType
+  tin          String?
+
+  // Delivery snapshot (null for pick-up)
+  deliveryZoneCode String?
+  regionCode       String?
+  regionName       String?
+  provinceCode     String?
+  provinceName     String?
+  cityCode         String?
+  cityName         String?
+  barangayCode     String?
+  barangayName     String?
+  street           String?
+  landmark         String?
+  postalCode       String?
+  preferredDate    DateTime? @db.Date
+  siteContactName  String?
+  siteContactPhone String?
+
+  // Money (centavos) — always computed server-side from the DB
+  subtotalCentavos    Int
+  /// null → "quote on confirmation" zone (e.g. Visayas/Mindanao); admin sets it later.
+  deliveryFeeCentavos Int?
+  discountCentavos    Int     @default(0)
+  vatMode             VatMode
+  /// Basis points: 1200 = 12%
+  vatRateBps          Int
+  vatCentavos         Int
+  totalCentavos       Int
+  /// Dealer tier was applied to this order's prices.
+  dealerPricing       Boolean @default(false)
+
+  customerNotes String? @db.Text
+  adminNotes    String? @db.Text
+
+  // PayMongo
+  paymongoCheckoutSessionId String? @unique
+  paymongoPaymentId         String? @unique
+  paymongoPaymentMethodUsed String? // "gcash", "card", "qrph", ...
+  paymongoReference         String?
+
+  agreedToTermsAt DateTime
+  paidAt          DateTime?
+  confirmedAt     DateTime?
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user          User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+  uploads       Upload[]
+  emails        EmailLog[]
+
+  @@index([status, createdAt])
+  @@index([paymentStatus])
+  @@index([email])
+  @@index([phone])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String?
+  variantId String?
+
+  // Snapshot at time of order
+  productCode       String?
+  productName       String
+  variantKind       VariantKind
+  variantName       String
+  /// Chosen color: "White", "Black", a named factory color, or "Other".
+  colorName         String?
+  colorHex          String?
+  /// Free-text color code when the customer picked "Other / color code".
+  customColorCode   String?
+  unit              String
+  quantity          Int
+  unitPriceCentavos Int
+  lineTotalCentavos Int
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+enum ActorType {
+  SYSTEM
+  ADMIN
+  CUSTOMER
+  PAYMONGO
+  CRM
+}
+
+model OrderStatusHistory {
+  id          String       @id @default(cuid())
+  orderId     String
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus
+  actorType   ActorType
+  actorUserId String?
+  note        String?
+  createdAt   DateTime     @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+}
+
+/// Per-day sequence for order numbers. Incremented atomically with an upsert.
+model DailyCounter {
+  /// "order:20260901"
+  key   String @id
+  value Int    @default(0)
+}
+
+/// Inbound webhook log — the unique (provider, eventId) makes processing idempotent.
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  provider    String // "paymongo" | "crm"
+  eventId     String
+  type        String
+  payload     Json
+  processedAt DateTime?
+  error       String?
+  createdAt   DateTime  @default(now())
+
+  @@unique([provider, eventId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Leads (site inspections, quotations, dealer applications, contact messages)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum LeadType {
+  SITE_INSPECTION
+  QUOTATION
+  DEALER_APPLICATION
+  CONTACT
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  WON
+  LOST
+}
+
+model Lead {
+  id           String     @id @default(cuid())
+  /// Human-friendly reference, e.g. "INS-20260901-0003"
+  reference    String     @unique
+  type         LeadType
+  status       LeadStatus @default(NEW)
+  name         String
+  company      String?
+  email        String
+  phone        String
+  message      String?    @db.Text
+  assignedToId String?
+  adminNotes   String?    @db.Text
+  consentAt    DateTime // RA 10173 consent checkbox
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  assignedTo        User?              @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  inspection        InspectionRequest?
+  dealerApplication DealerApplication?
+  quoteItems        QuoteRequestItem[]
+  uploads           Upload[]
+  emails            EmailLog[]
+
+  @@index([type, status, createdAt])
+}
+
+model InspectionRequest {
+  id             String    @id @default(cuid())
+  leadId         String    @unique
+  projectAddress String
+  /// "Roof deck waterproofing", "Epoxy flooring", ...
+  projectType    String
+  approxAreaSqm  Float?
+  preferredDate  DateTime? @db.Date
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model QuoteRequestItem {
+  id          String  @id @default(cuid())
+  leadId      String
+  productId   String?
+  /// Snapshot / free text for items not in the catalog
+  productName String
+  colorName   String?
+  unit        String?
+  quantity    Int
+  note        String?
+
+  lead    Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([leadId])
+}
+
+model DealerApplication {
+  id               String  @id @default(cuid())
+  leadId           String  @unique
+  businessName     String
+  businessType     String? // hardware, contractor, distributor
+  businessAddress  String
+  tin              String?
+  yearsInBusiness  Int?
+  areasCovered     String?
+  estMonthlyVolume String?
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Uploads (proof of payment, inspection photos, product images, TDS/SDS)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum UploadKind {
+  PROOF_OF_PAYMENT
+  INSPECTION_PHOTO
+  PRODUCT_IMAGE
+  PROJECT_IMAGE
+  DOCUMENT
+}
+
+model Upload {
+  id           String     @id @default(cuid())
+  kind         UploadKind
+  /// Storage key (Vercel Blob pathname, or local path in dev). Private files are
+  /// served through an authenticated route, never by public URL.
+  storageKey   String     @unique
+  url          String?
+  mimeType     String // image/jpeg | image/png | image/webp | application/pdf
+  sizeBytes    Int // ≤ 5 MB enforced at upload
+  originalName String
+  orderId      String?
+  leadId       String?
+  createdAt    DateTime   @default(now())
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  lead  Lead?  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([leadId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Outboxes: email queue and CRM event queue (retry up to 3x)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum DeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED // retries exhausted
+}
+
+model EmailLog {
+  id                String         @id @default(cuid())
+  /// "order.confirmed.company", "order.confirmed.customer", "order.awaiting_payment",
+  /// "order.status_changed", "lead.inspection", "lead.quote", "lead.dealer", ...
+  template          String
+  to                String
+  cc                String?
+  replyTo           String?
+  subject           String
+  html              String         @db.Text
+  text              String?        @db.Text
+  /// [{ kind: "order-pdf", orderId }] — attachments are regenerated at send time
+  attachments       Json?
+  status            DeliveryStatus @default(PENDING)
+  attempts          Int            @default(0)
+  maxAttempts       Int            @default(3)
+  lastError         String?        @db.Text
+  nextAttemptAt     DateTime       @default(now())
+  sentAt            DateTime?
+  providerMessageId String?
+  orderId           String?
+  leadId            String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  lead  Lead?  @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  @@index([status, nextAttemptAt])
+  @@index([orderId])
+}
+
+model CrmEvent {
+  id            String         @id @default(cuid())
+  /// order.created | order.paid | order.status_changed |
+  /// lead.inspection_requested | lead.quote_requested | lead.dealer_applied
+  event         String
+  provider      String // generic | zoho | hubspot | gohighlevel | bitrix24
+  payload       Json
+  status        DeliveryStatus @default(PENDING)
+  attempts      Int            @default(0)
+  maxAttempts   Int            @default(3)
+  lastError     String?        @db.Text
+  responseCode  Int?
+  nextAttemptAt DateTime       @default(now())
+  deliveredAt   DateTime?
+  createdAt     DateTime       @default(now())
+
+  @@index([status, nextAttemptAt])
+}
+
+/// Keys for the CRM-facing REST API (/api/v1). Only a SHA-256 hash is stored.
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  prefix     String // first 8 chars, shown in admin to identify the key
+  keyHash    String    @unique
+  scopes     String[] // "orders:read", "orders:write"
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Content & settings
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Project {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  /// Filter key: "waterproofing", "epoxy-flooring", "industrial-painting", ...
+  serviceType String
+  location    String?
+  client      String?
+  description String?   @db.Text
+  completedOn DateTime? @db.Date
+  isPublished Boolean   @default(false)
+  isFeatured  Boolean   @default(false)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  images ProjectImage[]
+
+  @@index([isPublished, serviceType])
+}
+
+model ProjectImage {
+  id        String @id @default(cuid())
+  projectId String
+  url       String
+  alt       String
+  sortOrder Int    @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+/// Delivery zones. Seeded from src/config/store.ts, then editable in admin.
+model DeliveryZone {
+  id            String   @id @default(cuid())
+  code          String   @unique // "cavite", "metro-manila", "rest-of-luzon", "vis-min"
+  name          String
+  /// null → "quote on confirmation"
+  feeCentavos   Int?
+  codAllowed    Boolean  @default(false)
+  /// PSGC province codes in this zone ("NCR" uses region code via regionCodes).
+  provinceCodes String[]
+  regionCodes   String[]
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  updatedAt     DateTime @updatedAt
+}
+
+/// Key/value store for admin-editable settings (bank details, VAT mode, email
+/// recipients, announcement bar, minimum order). Defaults live in src/config/store.ts.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  consentAt      DateTime
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+}
+
+/// Fixed-window rate limiting for public forms (works across serverless instances).
+model RateLimit {
+  key     String   @id // "form:inspection:<ip-hash>"
+  count   Int      @default(0)
+  resetAt DateTime
+}
