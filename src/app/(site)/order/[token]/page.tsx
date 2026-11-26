@@ -1,4 +1,4 @@
-import { Banknote, CheckCircle2, Clock, MapPin, Store, Truck } from "lucide-react";
+import { Banknote, CheckCircle2, Clock, FileDown, MapPin, Store, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -192,6 +192,14 @@ async function OrderDetails({
               ))}
             </ol>
           </section>
+          <a
+            href={`/api/orders/${order.publicToken}/pdf`}
+            target="_blank"
+            rel="noopener"
+            className="flex h-11 items-center justify-center gap-2 rounded-full bg-ink-900 text-sm font-semibold text-white hover:bg-ink-800"
+          >
+            <FileDown className="size-4" aria-hidden /> Download order form (PDF)
+          </a>
           <p className="text-sm text-ink-700">
             Questions? Call {site.contact.telephone.display} or{" "}
             <Link href="/contact" className="font-semibold text-orange-700 underline">

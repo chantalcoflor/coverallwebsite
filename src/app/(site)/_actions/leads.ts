@@ -10,6 +10,7 @@ import {
   type FormResult,
 } from "@/lib/forms/schemas";
 import { db } from "@/lib/db";
+import { onLeadCreated } from "@/lib/leads/events";
 import type { Prisma } from "@/generated/prisma/client";
 import { nextReference } from "@/lib/references";
 import { rateLimit, verifyTurnstile } from "@/lib/security/request-guard";
@@ -129,9 +130,6 @@ async function saveLead(
     return { ok: false, error: GENERIC_ERROR };
   }
 }
-
-/** Hook for notifications and CRM sync (filled in by Stages 6–7). */
-async function onLeadCreated(_leadId: string): Promise<void> {}
 
 const filesOf = (fd: FormData) => fd.getAll("files").filter((f): f is File => f instanceof File);
 

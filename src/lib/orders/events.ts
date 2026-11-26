@@ -1,17 +1,87 @@
 import "server-only";
 
+import { scheduleEmailQueueRun } from "@/lib/email/dispatch";
+import { companyRecipients } from "@/lib/email/provider";
+import { enqueueEmail } from "@/lib/email/queue";
+import {
+  newOrderCompanyEmail,
+  orderConfirmationEmail,
+  paymentReceivedEmail,
+  proofUploadedCompanyEmail,
+} from "@/lib/email/templates";
+import { loadOrderForEmail } from "@/lib/orders/email-data";
+import { getStoreSettings } from "@/lib/settings";
+
 /**
- * Order lifecycle hooks. Notifications (Stage 6) and CRM sync (Stage 7) attach here so the
- * checkout and payment code stay unaware of them. Hooks must never throw into the caller.
+ * Order lifecycle hooks: queue notifications (and, from Stage 7, CRM events). A failure here
+ * is logged and never breaks the checkout or webhook that triggered it.
  */
+async function safely(name: string, fn: () => Promise<void>): Promise<void> {
+  try {
+    await fn();
+  } catch (err) {
+    console.error(`[order-events] ${name} failed`, err);
+  }
+}
+
 export async function onOrderCreated(orderId: string): Promise<void> {
-  void orderId;
+  await safely("onOrderCreated", async () => {
+    const order = await loadOrderForEmail(orderId);
+    if (!order) return;
+    const { bankAccounts } = await getStoreSettings();
+    const pdf = [{ kind: "order-pdf" as const, orderId }];
+    await enqueueEmail({
+      template: "order.confirmed.customer",
+      to: order.email,
+      email: orderConfirmationEmail(order, bankAccounts),
+      attachments: pdf,
+      orderId,
+    });
+    await enqueueEmail({
+      template: "order.confirmed.company",
+      to: companyRecipients(),
+      replyTo: order.email,
+      email: newOrderCompanyEmail(order),
+      attachments: pdf,
+      orderId,
+    });
+    scheduleEmailQueueRun();
+  });
 }
 
 export async function onOrderPaid(orderId: string): Promise<void> {
-  void orderId;
+  await safely("onOrderPaid", async () => {
+    const order = await loadOrderForEmail(orderId);
+    if (!order) return;
+    await enqueueEmail({
+      template: "order.paid.customer",
+      to: order.email,
+      email: paymentReceivedEmail(order, "customer"),
+      attachments: [{ kind: "order-pdf", orderId }],
+      orderId,
+    });
+    await enqueueEmail({
+      template: "order.paid.company",
+      to: companyRecipients(),
+      replyTo: order.email,
+      email: paymentReceivedEmail(order, "company"),
+      orderId,
+    });
+    scheduleEmailQueueRun();
+  });
 }
 
 export async function onPaymentProofUploaded(orderId: string): Promise<void> {
-  void orderId;
+  await safely("onPaymentProofUploaded", async () => {
+    const order = await loadOrderForEmail(orderId);
+    if (!order) return;
+    await enqueueEmail({
+      template: "order.proof_uploaded.company",
+      to: companyRecipients(),
+      replyTo: order.email,
+      email: proofUploadedCompanyEmail(order),
+      orderId,
+    });
+    scheduleEmailQueueRun();
+  });
 }

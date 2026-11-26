@@ -1,5 +1,25 @@
 # Changelog
 
+## Stage 6 — Emails and PDF order form (2026-11-27)
+
+- **EmailProvider** (`src/lib/email/provider.ts`): Gmail SMTP via Nodemailer or Resend; in
+  development without credentials, emails are saved to `storage/emails/` for preview.
+- **Outbox queue** (`EmailLog`): enqueue → send right after the response with `after()`;
+  atomic claim (PENDING → SENDING), retries after 1/5/30 minutes, FAILED after 3 attempts,
+  stuck-row recovery; attachments regenerated at send time. `/api/cron/emails` (CRON_SECRET)
+  - Vercel Cron every 10 minutes for retries.
+- **Templates** (`src/lib/email/templates.ts`): order confirmation (customer), new order
+  (team), payment received (both), proof uploaded (team), lead notice (team, Reply-To the
+  customer) and lead acknowledgement (customer). Branded, table-based HTML + plain text, all
+  customer input escaped.
+- **PDF order form** (`@react-pdf/renderer`): letterhead with logo, order number and date,
+  customer, delivery/pick-up, payment, items, totals, bank details, notes. Attached to order
+  emails and downloadable at `/api/orders/<token>/pdf` (button on the order page).
+- Order and lead hooks now queue these emails; a hook failure never breaks checkout,
+  payments or forms.
+- Tests: template escaping and content, retry schedule (118 tests). Verified live: an order
+  produced both order emails with the PDF; the three forms produced six lead emails.
+
 ## Stage 5 — Payments (2026-11-27)
 
 - **PayMongo Checkout Sessions** (`src/lib/payments/paymongo.ts`): online-payment orders go

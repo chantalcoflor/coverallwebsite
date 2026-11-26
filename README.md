@@ -3,7 +3,7 @@
 Online store and inquiry gateway for **Coverall Preventive Products and Maintenance Inc.**
 Replaces the WordPress.com site at coverallincorporatedcom.wordpress.com.
 
-> Status: **Stage 5 — payments** complete. Next: Stage 6 (order emails and PDF).
+> Status: **Stage 6 — emails and PDF** complete. Next: Stage 7 (CRM integration).
 > See [docs/CHANGELOG.md](docs/CHANGELOG.md) for what each stage added.
 
 The site has **no user accounts**. Customers order and inquire as guests; orders and leads are
@@ -146,6 +146,35 @@ delivery fee is still to be quoted can't be paid online until the fee is set.
 **Bank transfer:** the order page shows the bank details (from the `bankAccounts` setting) and
 lets the customer upload a proof of payment (image/PDF ≤ 5 MB, stored privately); the order
 then shows "Proof received — verifying".
+
+## Emails and the PDF order form
+
+| When                         | Customer gets                                        | CPPMI team gets                   |
+| ---------------------------- | ---------------------------------------------------- | --------------------------------- |
+| Order placed                 | Confirmation + PDF order form + payment instructions | New-order notice + PDF            |
+| Paid online (webhook)        | Payment received + PDF                               | "PAID" notice                     |
+| Bank-transfer proof uploaded | —                                                    | "Verify this proof" notice        |
+| Any inquiry form             | Acknowledgement with reference no.                   | Lead notice (Reply-To = customer) |
+
+Emails go into the `EmailLog` outbox first and are sent right after the request (Next.js
+`after()`); failures retry after 1, 5 and 30 minutes, then the row is marked FAILED. Each row is
+claimed atomically, so nothing is sent twice. Vercel Cron calls `/api/cron/emails` every 10
+minutes (`vercel.json`) with `Authorization: Bearer $CRON_SECRET` to send retries.
+
+Team recipients: `EMAIL_COMPANY_RECIPIENTS` (comma-separated).
+
+**Gmail setup (default):** turn on 2-Step Verification for coverall.incorporated@gmail.com,
+create an **App Password** (Google Account → Security → App passwords), and put the 16
+characters (no spaces) in `SMTP_PASSWORD`. Gmail sends as the signed-in address, so keep
+`EMAIL_FROM` on that address. **Resend** instead: set `EMAIL_PROVIDER="resend"`,
+`RESEND_API_KEY`, and an `EMAIL_FROM` on a domain verified in Resend.
+
+**Development:** with no email credentials, emails are not sent — each one is saved to
+`storage/emails/` as an `.html` file plus its PDF attachment so you can preview them.
+
+**PDF order form:** `/api/orders/<token>/pdf` (linked from the order page) and attached to
+order emails — letterhead, customer, delivery or pick-up, items, totals, bank details for
+transfers. Amounts read "PHP 1,250.00" (the PDF's built-in font has no peso sign).
 
 ## Inquiry forms
 

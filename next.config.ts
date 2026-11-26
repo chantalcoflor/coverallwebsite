@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
       }
     : {}),
   partialPrefetching: true,
+  // The PDF order form reads the logo from disk; ship it with the serverless functions.
+  outputFileTracingIncludes: { "/**": ["./public/brand/logo-horizontal.png"] },
   // Node-only libraries used in route handlers / server code
   serverExternalPackages: ["@react-pdf/renderer", "pg", "nodemailer"],
   images: {
