@@ -11,7 +11,14 @@ function createPrismaClient(): PrismaClient {
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
   }
-  const adapter = new PrismaPg({ connectionString });
+  // Local `prisma dev` (embedded Postgres) wedges when idle connections linger: set
+  // DATABASE_POOL_MAX=1 there, which also closes idle connections after 1s (as `prisma dev`
+  // recommends). Hosted Postgres uses the pg defaults.
+  const max = Number(process.env.DATABASE_POOL_MAX) || undefined;
+  const adapter = new PrismaPg({
+    connectionString,
+    ...(max ? { max, idleTimeoutMillis: 1000 } : {}),
+  });
   return new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],

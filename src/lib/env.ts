@@ -17,10 +17,6 @@ const serverEnvSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
 
-  AUTH_SECRET: z.string().min(16, "AUTH_SECRET is required (npx auth secret)"),
-  AUTH_GOOGLE_ID: optional,
-  AUTH_GOOGLE_SECRET: optional,
-
   PAYMONGO_SECRET_KEY: optional,
   PAYMONGO_PUBLIC_KEY: optional,
   PAYMONGO_WEBHOOK_SECRET: optional,

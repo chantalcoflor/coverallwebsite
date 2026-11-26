@@ -192,6 +192,11 @@ export interface CatalogProduct {
   unit: string;
   /** Pesos. number = single price; [low, high] = range rule; null = Request a Quote */
   price: number | [number, number] | null;
+  /**
+   * 2 = two-component product sold as Part A (blue label) + Part B (red label);
+   * omitted = single-part (green label). Drives the product photo.
+   */
+  parts?: 1 | 2;
   /** White / Black / Custom swatches (color required before Add to Basket) */
   swatches: boolean;
   /** Named factory colors offered under Custom Color */
@@ -217,6 +222,7 @@ export const products: CatalogProduct[] = [
     shortDescription:
       "Water-based acrylic flat latex for interior and exterior concrete and masonry walls. Low-sheen finish.",
     featured: true,
+    tds: "coverall-lx01-03-tds.pdf",
   },
   {
     code: "C-LX02",
@@ -228,6 +234,7 @@ export const products: CatalogProduct[] = [
     colors: LX_GLOSS_COLORS,
     shortDescription:
       "Water-based acrylic semi-gloss latex for interior and exterior walls. Easier to wipe clean than flat finishes.",
+    tds: "coverall-lx01-03-tds.pdf",
   },
   {
     code: "C-LX03",
@@ -239,6 +246,7 @@ export const products: CatalogProduct[] = [
     colors: LX_GLOSS_COLORS,
     shortDescription:
       "Water-based acrylic gloss latex for interior and exterior walls where a glossy finish is wanted.",
+    tds: "coverall-lx01-03-tds.pdf",
   },
   {
     code: "C-RP100",
@@ -298,6 +306,7 @@ export const products: CatalogProduct[] = [
     shortDescription:
       "Elastomeric liquid-applied waterproofing membrane for roof decks, slabs, gutters and walls.",
     featured: true,
+    tds: "coverall-c20-tds.pdf",
   },
   {
     code: "C-SK500",
@@ -319,6 +328,7 @@ export const products: CatalogProduct[] = [
     shortDescription:
       "Cementitious waterproofing coating for concrete slabs, walls, basements and water tanks.",
     featured: true,
+    tds: "coverall-c40-tds.pdf",
   },
   {
     code: "C-C40R",
@@ -329,6 +339,7 @@ export const products: CatalogProduct[] = [
     swatches: false,
     shortDescription:
       "Rigid cementitious waterproofing coating for stable concrete surfaces not subject to movement.",
+    tds: "coverall-c40-tds.pdf",
   },
   {
     code: "C-C40HB",
@@ -339,6 +350,7 @@ export const products: CatalogProduct[] = [
     swatches: false,
     shortDescription:
       "High-build cementitious waterproofing coating for thicker application on concrete.",
+    tds: "coverall-c40-tds.pdf",
   },
   {
     code: "C-C40FC",
@@ -349,6 +361,7 @@ export const products: CatalogProduct[] = [
     swatches: false,
     shortDescription:
       "Flexible cementitious waterproofing coating for concrete surfaces that may move or develop hairline cracks.",
+    tds: "coverall-c40-tds.pdf",
   },
   {
     code: "C-PU 202WM",
@@ -368,6 +381,7 @@ export const products: CatalogProduct[] = [
     name: "Epoxy Primer",
     category: "epoxy-primers",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: 1450,
     swatches: true,
     colors: [
@@ -382,6 +396,7 @@ export const products: CatalogProduct[] = [
     shortDescription:
       "Epoxy anti-corrosive primer for steel and concrete, applied before epoxy or polyurethane topcoats.",
     featured: true,
+    tds: "coverall-ep46-tds.pdf",
   },
   {
     code: "C-DPS101",
@@ -392,16 +407,20 @@ export const products: CatalogProduct[] = [
     swatches: false,
     shortDescription:
       "Clear penetrating sealer for concrete, used to seal and prepare the surface before coating.",
+    tds: "coverall-dps101-tds.pdf",
+    parts: 2, // TDS shows Part A + Part B cans
   },
   {
     code: "C-404HB",
     name: "Self-Priming Epoxy Mastic",
     category: "epoxy-primers",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: 1400,
     swatches: true,
     colors: ["Blue", "Gray", "Green HB", "Lemon Yellow", "Red Oxide"],
     shortDescription: "High-build, self-priming epoxy mastic for steel structures and equipment.",
+    tds: "coverall-404hb-tds.pdf",
   },
 
   // ── Topcoats & floor coatings ────────────────────────────────────────────
@@ -410,12 +429,14 @@ export const products: CatalogProduct[] = [
     name: "Polyamide Epoxy Floor Coating",
     category: "topcoats",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: 1800,
     swatches: true,
     colors: ["Beige", "Green", "Greenway", "Lemon Yellow", "Light Gray"],
     shortDescription:
       "Polyamide-cured epoxy coating for concrete floors in warehouses, plants and parking areas.",
     featured: true,
+    tds: "coverall-373f-tds.pdf",
   },
   {
     code: "C-CRC",
@@ -436,12 +457,15 @@ export const products: CatalogProduct[] = [
     ],
     shortDescription:
       "Amine-cured epoxy coating for floors and surfaces exposed to chemical spills.",
+    tds: "coverall-crc-tds.pdf",
+    parts: 2, // TDS shows Part A + Part B cans
   },
   {
     code: "C-SLE",
     name: "Self-Levelling Epoxy Floor Coating",
     category: "topcoats",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: 2100,
     swatches: true,
     colors: ["Avocado Green", "Beige", "Brown", "Fortune Green", "Yellow"],
@@ -479,6 +503,7 @@ export const products: CatalogProduct[] = [
     name: "Polyurethane Topcoat",
     category: "topcoats",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: [1800, 2200],
     swatches: true,
     colors: PU_202_COLORS,
@@ -492,6 +517,7 @@ export const products: CatalogProduct[] = [
     name: "Polyurethane Topcoat Matte",
     category: "topcoats",
     unit: "gal",
+    parts: 2, // inferred (epoxy/PU) — TODO: client to confirm
     price: 2250,
     swatches: true,
     colors: PU_202_COLORS,
@@ -502,6 +528,7 @@ export const products: CatalogProduct[] = [
     name: "Polyurethane Topcoat Waterbased",
     category: "topcoats",
     unit: "gal",
+    parts: 2, // inferred (epoxy/PU) — TODO: client to confirm
     price: 1600,
     swatches: true,
     colors: PU_202_COLORS,
@@ -523,16 +550,19 @@ export const products: CatalogProduct[] = [
     name: "Epoxy Enamel",
     category: "topcoats",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: null,
     swatches: false,
     shortDescription: "Epoxy enamel topcoat. Contact us for a quotation.",
     notes: ['2026 profile lists "202E Epoxy Enamel" in this slot — confirm code.'],
+    tds: "coverall-220e-tds.pdf",
   },
   {
     code: "C-425HS",
     name: "High-Solids Amine-Cured Epoxy Topcoat",
     category: "topcoats",
     unit: "gal",
+    parts: 2, // inferred (epoxy/PU) — TODO: client to confirm
     price: null,
     swatches: false,
     shortDescription: "High-solids, amine-cured epoxy topcoat. Contact us for a quotation.",
@@ -542,6 +572,7 @@ export const products: CatalogProduct[] = [
     name: "Epoxy Anti-Corrosive Paint",
     category: "topcoats",
     unit: "gal",
+    parts: 2, // inferred (epoxy/PU) — TODO: client to confirm
     price: null,
     swatches: false,
     shortDescription: "Epoxy anti-corrosive paint for steel. Contact us for a quotation.",
@@ -551,10 +582,35 @@ export const products: CatalogProduct[] = [
     name: "Anti-Static Epoxy Topcoat",
     category: "topcoats",
     unit: "gal",
+    parts: 2, // inferred (epoxy/PU) — TODO: client to confirm
     price: null,
     swatches: false,
     shortDescription:
       "Anti-static epoxy topcoat for floors in electronics and controlled areas. Contact us for a quotation.",
+  },
+  {
+    code: "C-ETM",
+    name: "Epoxy Traffic Marking",
+    category: "topcoats",
+    unit: "gal",
+    price: null,
+    swatches: false,
+    // TODO: client to confirm — draft copy from the TDS title only
+    shortDescription: "Two-component epoxy for durable floor and traffic markings.",
+    tds: "coverall-etm-tds.pdf",
+    parts: 2, // TDS shows Part A + Part B cans
+  },
+  {
+    code: "C-FRC",
+    name: "Fire Retardant Coating",
+    category: "topcoats",
+    unit: "gal",
+    price: null,
+    swatches: false,
+    // TODO: client to confirm — draft copy from the TDS title only
+    shortDescription:
+      "Fire retardant coating. Ask our team for specifications and suitable substrates.",
+    tds: "coverall-frc-tds.pdf",
   },
 
   // ── High-temperature ─────────────────────────────────────────────────────
@@ -568,6 +624,7 @@ export const products: CatalogProduct[] = [
     colors: HTC_COLORS,
     shortDescription:
       "Heat-resistant coating for surfaces operating at 400°F–600°F such as pipes, stacks and mufflers.",
+    tds: "coverall-htc-tds.pdf",
   },
   {
     code: "C-HTC 800F",
@@ -578,6 +635,7 @@ export const products: CatalogProduct[] = [
     swatches: true,
     colors: HTC_COLORS,
     shortDescription: "Heat-resistant coating for surfaces operating at 600°F–800°F.",
+    tds: "coverall-htc-tds.pdf",
   },
   {
     code: "C-HTC 1000F",
@@ -588,6 +646,7 @@ export const products: CatalogProduct[] = [
     swatches: true,
     colors: HTC_COLORS,
     shortDescription: "Heat-resistant coating for surfaces operating at 800°F–1000°F.",
+    tds: "coverall-htc-tds.pdf",
   },
   {
     code: "C-HTC 1200F",
@@ -598,6 +657,7 @@ export const products: CatalogProduct[] = [
     swatches: true,
     colors: HTC_COLORS,
     shortDescription: "Heat-resistant coating for surfaces operating at 1000°F–1200°F.",
+    tds: "coverall-htc-tds.pdf",
   },
   {
     code: "C-HTC 1500F",
@@ -608,6 +668,7 @@ export const products: CatalogProduct[] = [
     swatches: false,
     shortDescription:
       "Heat-resistant coating for surfaces operating at 1200°F–1500°F. Contact us for a quotation.",
+    tds: "coverall-htc-tds.pdf",
   },
 
   // ── Grouts, bonding & repair ─────────────────────────────────────────────
@@ -625,28 +686,46 @@ export const products: CatalogProduct[] = [
     name: "Epoxy Bonding Agent",
     category: "grouts-bonding",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: 2000,
     swatches: false,
     shortDescription:
       "Epoxy bonding agent for joining new concrete or mortar to existing concrete.",
+    tds: "coverall-101hb-tds.pdf",
   },
   {
     code: "C-120LV",
     name: "Epoxy Injection",
     category: "grouts-bonding",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: 1600,
     swatches: false,
     shortDescription: "Low-viscosity epoxy for injecting and sealing cracks in concrete.",
+    tds: "coverall-200lv-tds.pdf",
   },
   {
     code: "C-150HB",
     name: "Epoxy Floor Topping",
     category: "grouts-bonding",
     unit: "gal",
+    parts: 2, // inferred (epoxy/PU) — TODO: client to confirm
     price: null,
     swatches: false,
     shortDescription: "Epoxy floor topping for heavy-duty floors. Contact us for a quotation.",
+  },
+  {
+    code: "C-225HB",
+    name: "Epoxy Putty",
+    category: "grouts-bonding",
+    unit: "gal",
+    price: null,
+    swatches: false,
+    // TODO: client to confirm — draft copy from the TDS title only
+    shortDescription:
+      "Two-component epoxy putty for patching and filling concrete and metal surfaces.",
+    tds: "coverall-225hb-tds.pdf",
+    parts: 2, // TDS shows Part A + Part B cans
   },
   {
     code: "C-RS",
@@ -748,6 +827,7 @@ export const products: CatalogProduct[] = [
     name: "Zinc Chromate Primer (Epoxy)",
     category: "primers-enamels",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: null,
     swatches: false,
     shortDescription:
@@ -760,6 +840,7 @@ export const products: CatalogProduct[] = [
     name: "Zinc Rich Epoxy Primer – Gray",
     category: "primers-enamels",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: null,
     swatches: false,
     shortDescription: "Zinc-rich epoxy primer for steel. Contact us for a quotation.",
@@ -796,6 +877,7 @@ export const products: CatalogProduct[] = [
     swatches: false,
     shortDescription:
       "Industrial enamel for steel structures and equipment. Contact us for a quotation.",
+    tds: "coverall-if-tds.pdf",
   },
   {
     code: "C-DTM55",
@@ -835,6 +917,7 @@ export const products: CatalogProduct[] = [
     price: null,
     swatches: false,
     shortDescription: "Chlorinated rubber-based intermediate coat. Contact us for a quotation.",
+    tds: "coverall-crb-10hb-tds.pdf",
   },
   {
     code: "C-CR20",
@@ -844,6 +927,17 @@ export const products: CatalogProduct[] = [
     price: null,
     swatches: false,
     shortDescription: "Chlorinated rubber-based topcoat. Contact us for a quotation.",
+  },
+  {
+    code: "C-CRB TP",
+    name: "Chlorinated Rubber-Based Traffic Paint",
+    category: "chlorinated-rubber",
+    unit: "gal",
+    price: null,
+    swatches: false,
+    // TODO: client to confirm — draft copy from the TDS title only
+    shortDescription: "Chlorinated rubber-based traffic paint for road and parking-area markings.",
+    tds: "coverall-crb-tp-tds.pdf",
   },
 
   // ── Marine ───────────────────────────────────────────────────────────────
@@ -862,19 +956,34 @@ export const products: CatalogProduct[] = [
     name: "Coal Tar Epoxy",
     category: "marine",
     unit: "gal",
+    parts: 2, // TDS shows Part A + Part B cans
     price: null,
     swatches: false,
     shortDescription:
       "Coal tar epoxy for submerged and buried steel and concrete. Contact us for a quotation.",
+    tds: "coverall-2020ep-tds.pdf",
   },
   {
     code: "C-1770",
     name: "Epoxy Anti-Fouling",
     category: "marine",
     unit: "gal",
+    parts: 2, // inferred (epoxy/PU) — TODO: client to confirm
     price: null,
     swatches: false,
     shortDescription: "Epoxy anti-fouling coating for marine use. Contact us for a quotation.",
+  },
+  {
+    code: "C-808ME",
+    name: "Marine Epoxy Coating",
+    category: "marine",
+    unit: "gal",
+    price: null,
+    swatches: false,
+    // TODO: client to confirm — draft copy from the TDS title only
+    shortDescription: "Two-component epoxy coating for marine and immersion service.",
+    tds: "coverall-808me-tds.pdf",
+    parts: 2, // TDS shows Part A + Part B cans
   },
 
   // ── Solvents & others ────────────────────────────────────────────────────

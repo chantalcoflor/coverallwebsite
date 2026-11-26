@@ -1,0 +1,76 @@
+# Changelog
+
+## Stage 3 — Storefront (2026-11-27)
+
+### Pages
+
+- **Shop** (`/shop`): search by name or code, category / "buy online vs quote" / data-sheet
+  filters, sorting; filters live in the URL so a filtered view can be shared.
+- **Product page** (`/shop/[slug]`): product photo with White / Black / Custom swatches under it,
+  price per variant, quantity, Add to Basket, coverage calculator (shown when the data sheet
+  gives a rate), data-sheet buttons, "part of a recommended system" links, related products,
+  JSON-LD for search engines. All product pages are prerendered.
+- **Custom color**: factory colors as a swatch grid plus a Photoshop-style picker
+  (saturation/brightness square, hue slider, hex field) and a code/notes field. The chosen hex
+  travels with the basket line for the team's reference.
+- **Paint Systems** (`/paint-systems`), **Technical Data Sheets** (`/technical-data-sheets`,
+  one card per sheet), **Services**, **Projects** (clients from the 2026 profile — no invented
+  case studies), **About**, **FAQ**, **Contact** (with map), legal pages (privacy, terms,
+  delivery & returns — drafts for legal review), 404 page, sitemap and robots.txt.
+- Home page gained a "Popular products" section.
+
+### Inquiry forms
+
+- Book inspection (with photo upload), request a quote (multi-product, pre-filled from a
+  product page), dealer application, contact. Each saves a `Lead` with a reference number
+  (`INS-`, `QUO-`, `DLR-`, `MSG-YYYYMMDD-NNNN`). Email and CRM hand-off arrive in Stages 6–7.
+- Protection: honeypot, Postgres-backed rate limit, optional Turnstile, consent checkbox,
+  byte-level file-type checks, private file storage.
+
+### Basket
+
+- Zustand basket saved in the browser; the same product in a different color is a separate
+  line. Header basket button with count and a basket drawer. Checkout comes in Stage 4.
+
+### Catalog and data sheets
+
+- 20 more technical data sheets found in the client's files (32 total) — cross-checked by code
+  and title, registered with notes, and linked to products. HTC covers all five temperature
+  ratings, LX01-03 covers the three latex finishes, C40 covers the whole C40 line.
+- 5 products added from their data sheets as Request a Quote: 225HB Epoxy Putty, 808ME Marine
+  Epoxy Coating, CRB TP Traffic Paint, ETM Epoxy Traffic Marking, FRC Fire Retardant Coating
+  (71 products total).
+- New `parts` field: two-component products (Part A + Part B) per the data sheets, others
+  flagged for client confirmation.
+- Code mismatches kept on the price-list code and flagged: 200LV ↔ C-120LV, 220E ↔ C-383,
+  IF ↔ C-808IE, CRB 10HB ↔ C-CR10.
+
+### Product photos
+
+- Every can product has a photo made from the client's label artwork wrapped on a rendered
+  tinplate can (green single-part; blue Part A + red Part B for two-part products).
+
+### Changed
+
+- **Removed user accounts** (Auth.js, admin seed, auth env vars): the site is a guest
+  gateway; accounts will live in the separate CRM/HRIS.
+- Pages moved into the `(site)` route group with a shared header, footer, announcement bar,
+  mobile menu and Messenger/Viber buttons.
+- `npm run db:start` runs `prisma dev` in the foreground; `DATABASE_POOL_MAX` added for the
+  local database.
+
+### Tests
+
+- New `tests/unit/storefront.test.ts`: basket lines, shop filters, form validation, upload
+  type detection (84 tests total).
+
+## Stage 2 — Catalog and design (2026-11-26)
+
+Catalog loaded from the September 2026 price list (66 products, variants in centavos, 168
+factory colors, 12 data sheets, 6 paint systems, delivery zones), brand design system
+(orange, ink, ivory; Plus Jakarta Sans + Instrument Serif), logos and home page.
+
+## Stage 1 — Scaffold (2026-11-26)
+
+Next.js 16, TypeScript, Tailwind 4, shadcn/ui, Prisma 7 + PostgreSQL, full schema and first
+migration, validated environment, Vitest and Playwright.

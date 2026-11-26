@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 
+import { legalNav, mainNav, secondaryNav } from "@/config/nav";
 import { site } from "@/config/site";
 import { companyProfile } from "@/data/company-profile";
 
@@ -17,7 +18,7 @@ export function SiteFooter() {
   return (
     <footer className="bg-ink-950 text-ink-200">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-12 lg:px-8">
-        <div className="md:col-span-5">
+        <div className="md:col-span-4">
           <Image
             src="/brand/logo-horizontal-light.png"
             alt={site.legalName}
@@ -38,7 +39,7 @@ export function SiteFooter() {
           </a>
         </div>
 
-        <div className="md:col-span-4">
+        <div className="md:col-span-3">
           <h2 className="text-sm font-semibold tracking-wide text-white">Contact</h2>
           <ul className="mt-4 space-y-3 text-sm">
             <li className="flex gap-3">
@@ -64,31 +65,61 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <div className="md:col-span-3">
-          <h2 className="text-sm font-semibold tracking-wide text-white">Follow us</h2>
-          <ul className="mt-4 space-y-3 text-sm">
-            <li>
-              <a href={site.social.facebook} className="hover:text-white" rel="noopener">
-                Facebook
-              </a>
-            </li>
-            <li>
-              <a href={site.social.instagram} className="hover:text-white" rel="noopener">
-                Instagram
-              </a>
-            </li>
-            <li>
-              <Link href="/book-inspection" className="hover:text-white">
-                Book a free site inspection
-              </Link>
-            </li>
-          </ul>
-        </div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 md:col-span-5">
+          <div>
+            <h2 className="text-sm font-semibold tracking-wide text-white">Explore</h2>
+            <ul className="mt-4 space-y-3 text-sm">
+              {mainNav.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="hover:text-white">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold tracking-wide text-white">Customers</h2>
+            <ul className="mt-4 space-y-3 text-sm">
+              <li>
+                <Link href="/book-inspection" className="hover:text-white">
+                  Book a free site inspection
+                </Link>
+              </li>
+              {secondaryNav.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="hover:text-white">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="flex gap-4 pt-2">
+                <a href={site.social.facebook} className="hover:text-white" rel="noopener">
+                  Facebook
+                </a>
+                <a href={site.social.instagram} className="hover:text-white" rel="noopener">
+                  Instagram
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-ink-300 sm:px-6 lg:px-8">
-          © <CopyrightYear /> {site.legalName}. All rights reserved.
-        </p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-ink-300 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <p>
+            © <CopyrightYear /> {site.legalName}. All rights reserved.
+          </p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {legalNav.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="hover:text-white">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );

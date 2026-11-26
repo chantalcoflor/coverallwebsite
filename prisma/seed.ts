@@ -1,6 +1,6 @@
-﻿/**
+/**
  * Seed: categories, products, variants, factory colors, TDS links, coverage rates,
- * paint-system rules, delivery zones, store settings and the first admin account.
+ * product photos, paint-system rules, delivery zones and store settings.
  *
  * Idempotent - safe to re-run; rows are upserted by slug / sku / code / key.
  * Re-running OVERWRITES catalog fields (including prices) with the values in
@@ -9,8 +9,10 @@
  *
  * Run: npm run db:seed
  */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { PrismaPg } from "@prisma/adapter-pg";
-import bcrypt from "bcryptjs";
 import { config } from "dotenv";
 
 import { storeConfig } from "../src/config/store";
@@ -98,6 +100,23 @@ async function seedProducts(categoryIds: Map<string, string>): Promise<Map<strin
         update: { hex, sortOrder: ci },
       });
     }
+
+    // Product photo: can cut-outs from the TDS sheets (scripts/README "Product images").
+    // Re-synced on every run; images added later by staff (other URLs) are left alone.
+    const imageUrl = `/images/products/${slug}.webp`;
+    await db.productImage.deleteMany({
+      where: { productId: product.id, url: { startsWith: "/images/products/" } },
+    });
+    if (existsSync(join(process.cwd(), "public", imageUrl))) {
+      await db.productImage.create({
+        data: {
+          productId: product.id,
+          url: imageUrl,
+          alt: ["COVERALL", p.code?.replace(/^C-/, ""), p.name].filter(Boolean).join(" "),
+          sortOrder: 0,
+        },
+      });
+    }
   }
   return idsByCode;
 }
@@ -167,26 +186,11 @@ async function seedStore(): Promise<void> {
   }
 }
 
-async function seedAdmin(): Promise<string> {
-  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.SEED_ADMIN_PASSWORD ?? "";
-  if (!email) return "skipped (SEED_ADMIN_EMAIL not set)";
-  if (password.length < 12) return "skipped (set SEED_ADMIN_PASSWORD, min 12 chars, in .env.local)";
-  const passwordHash = await bcrypt.hash(password, 12);
-  await db.user.upsert({
-    where: { email },
-    create: { email, name: "CPPMI Admin", role: "ADMIN", passwordHash },
-    update: { role: "ADMIN", passwordHash },
-  });
-  return `ready (${email})`;
-}
-
 async function main(): Promise<void> {
   const categoryIds = await seedCategories();
   const idsByCode = await seedProducts(categoryIds);
   await seedPaintSystems(idsByCode);
   await seedStore();
-  const admin = await seedAdmin();
 
   const [cats, prods, quote, variants, colors, systems, zones] = await Promise.all([
     db.category.count(),
@@ -206,7 +210,6 @@ async function main(): Promise<void> {
       `  factory colors  ${colors}`,
       `  paint systems   ${systems}`,
       `  delivery zones  ${zones}`,
-      `  admin           ${admin}`,
     ].join("\n"),
   );
 }

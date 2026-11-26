@@ -1,0 +1,125 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { PageHeader } from "@/components/site/page-header";
+import { site } from "@/config/site";
+import { storeConfig } from "@/config/store";
+
+export const metadata: Metadata = {
+  title: "Frequently Asked Questions",
+  description: "Ordering, delivery, payment, custom colors and site inspections at CPPMI.",
+  alternates: { canonical: "/faq" },
+};
+
+// TODO: client to confirm all answers before go-live.
+const faqs: { q: string; a: React.ReactNode }[] = [
+  {
+    q: "Do I need an account to order?",
+    a: "No. Add products to your basket and check out as a guest. We send your order confirmation and updates by email.",
+  },
+  {
+    q: "How do I choose a color?",
+    a: "Products with color options show White, Black and Custom swatches under the product photo. Custom lets you pick one of our factory colors or type a color code. Custom colors are confirmed by our team before production. On-screen colors are approximate.",
+  },
+  {
+    q: "Why do White and Black cost less than custom colors?",
+    a: "White and Black are our standard production colors. Custom colors need extra tinting and checking, so they are priced at the higher end of the range.",
+  },
+  {
+    q: "Where do you deliver?",
+    a: `We deliver across the Philippines. Delivery fees depend on your area and are shown at checkout; for Visayas and Mindanao we confirm the fee after you order. You can also pick up for free at our plant: ${storeConfig.pickup.address}.`,
+  },
+  {
+    q: "How can I pay?",
+    a: "Online by card, GCash or Maya through PayMongo, by bank transfer, cash on delivery in selected areas, or pay on pick-up.",
+  },
+  {
+    q: "Are prices VAT inclusive?",
+    a: "Yes. All prices shown on the website include 12% VAT.",
+  },
+  {
+    q: "Do you offer bulk or project pricing?",
+    a: (
+      <>
+        Yes. For projects and large volumes,{" "}
+        <Link href="/request-quote" className="font-semibold text-orange-700 underline">
+          request a quote
+        </Link>{" "}
+        and our sales team will reply with pricing.
+      </>
+    ),
+  },
+  {
+    q: "Is the site inspection really free?",
+    a: (
+      <>
+        Yes. Our team inspects your site and gives you a quotation for free.{" "}
+        <Link href="/book-inspection" className="font-semibold text-orange-700 underline">
+          Book an inspection
+        </Link>{" "}
+        or call {site.contact.telephone.display}.
+      </>
+    ),
+  },
+  {
+    q: "Where can I find technical specifications?",
+    a: (
+      <>
+        Products with a data sheet have a “Technical Data Sheet” button on their page. You can also
+        browse all{" "}
+        <Link href="/technical-data-sheets" className="font-semibold text-orange-700 underline">
+          technical data sheets
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    q: "Can I become a dealer?",
+    a: (
+      <>
+        Hardware stores, contractors and distributors can{" "}
+        <Link href="/dealers" className="font-semibold text-orange-700 underline">
+          apply to be a COVERALL dealer
+        </Link>
+        .
+      </>
+    ),
+  },
+];
+
+export default function FaqPage() {
+  return (
+    <>
+      <PageHeader eyebrow="Help" title="Frequently asked questions" crumbs={[{ label: "FAQ" }]} />
+      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="divide-y divide-sand-200 rounded-3xl border border-sand-200 bg-white">
+          {faqs.map((f) => (
+            <details
+              key={f.q}
+              className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink-950">
+                {f.q}
+                <span
+                  aria-hidden
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sand-100 text-ink-700 transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <div className="mt-3 leading-relaxed text-ink-700">{f.a}</div>
+            </details>
+          ))}
+        </div>
+        <p className="mt-10 text-center text-ink-700">
+          Still have a question?{" "}
+          <Link href="/contact" className="font-semibold text-orange-700 underline">
+            Contact us
+          </Link>
+          .
+        </p>
+      </div>
+    </>
+  );
+}

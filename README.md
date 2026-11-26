@@ -1,15 +1,20 @@
 # Coverall (CPPMI) Website
 
-E-commerce + contractor platform for **Coverall Preventive Products and Maintenance Inc.**
+Online store and inquiry gateway for **Coverall Preventive Products and Maintenance Inc.**
 Replaces the WordPress.com site at coverallincorporatedcom.wordpress.com.
 
-> Status: **Stage 1 — scaffold**. Sections are filled in as each stage lands.
+> Status: **Stage 3 — storefront** complete. Next: Stage 4 (basket page and checkout).
+> See [docs/CHANGELOG.md](docs/CHANGELOG.md) for what each stage added.
+
+The site has **no user accounts**. Customers order and inquire as guests; orders and leads are
+handed to CPPMI by email and, later, to the CRM/HRIS application through a signed webhook and
+the `/api/v1` API.
 
 ## Stack
 
 Next.js 16 (App Router, Cache Components) · TypeScript (strict) · Tailwind CSS 4 · shadcn/ui (Base UI)
-· Prisma 7 + PostgreSQL · Auth.js v5 · Zod · react-hook-form · Zustand · Nodemailer · @react-pdf/renderer
-· PayMongo · Vitest · Playwright
+· Prisma 7 + PostgreSQL · Zod · react-hook-form · Zustand · Vercel Blob · Nodemailer
+· @react-pdf/renderer · PayMongo · Vitest · Playwright
 
 ## Local setup
 
@@ -17,14 +22,20 @@ Requirements: Node.js ≥ 22.
 
 ```bash
 npm install                 # also runs `prisma generate`
-cp .env.example .env.local  # then fill in values (AUTH_SECRET: `npx auth secret`)
-npm run db:start            # local Postgres via `prisma dev` (no Docker needed)
-npm run db:migrate          # apply migrations
+cp .env.example .env.local  # then fill in values
+npm run db:start            # local Postgres via `prisma dev` — keep this terminal open
+npm run db:migrate          # apply migrations (second terminal)
+npm run db:seed             # load the catalog, data sheets, photos, zones, settings
 npm run dev                 # http://localhost:3000
 ```
 
-`npm run db:start` prints a `postgres://…localhost:51214/…` TCP URL — put it in `DATABASE_URL`.
-Stop it with `npm run db:stop`.
+`npm run db:start` prints a `postgres://…localhost:51214/…` URL — put it in `DATABASE_URL` and
+set `DATABASE_POOL_MAX="1"` in `.env.local` (the embedded dev database prefers one connection).
+
+**If pages show `ConnectionClosed`:** the local `prisma dev` database has wedged (this happens
+when a process holding a connection is killed). Stop the `db:start` terminal, start it again,
+then restart `npm run dev`. If the browser keeps reloading in dev, stop the dev server, delete
+the `.next` folder and start it again. Neither issue affects production.
 
 ## Scripts
 
@@ -40,22 +51,69 @@ Stop it with `npm run db:stop`.
 ## Project layout
 
 ```
-prisma/              schema.prisma, migrations/, seed.ts
-src/app/             routes (App Router)
-src/components/ui/   shadcn/ui primitives
-src/config/          site.ts (company details), store.ts (VAT, zones, bank, uploads)
-src/lib/             db.ts (Prisma client), env.ts (validated env), utils
-src/generated/       Prisma Client output (git-ignored, regenerated on install)
-tests/               unit test stubs, e2e/
-docs/                crm-integration.md
+prisma/                  schema.prisma, migrations/, seed.ts, data/build.ts (slugs, SKUs, variants)
+public/brand/            logos (+ light versions for dark backgrounds)
+public/docs/tds/         32 technical data sheets (PDF)
+public/docs/company/     company profile (PDF)
+public/images/products/  product photos (label-wrapped cans, generated — see below)
+src/app/(site)/          public pages: home, shop, product, paint systems, services, projects,
+                         about, FAQ, contact, book inspection, request quote, dealers, legal
+src/app/(site)/_actions/ server actions for the inquiry forms (leads)
+src/components/          site chrome, product (card, visual, configurator, color picker),
+                         cart (drawer, button), forms (form kit), ui (shadcn primitives)
+src/config/              site.ts (company details), store.ts (VAT, zones, bank, uploads), nav.ts
+src/data/                catalog.ts (products, prices, colors, part counts),
+                         technical-data-sheets.ts (TDS registry + cross-check notes),
+                         company-profile.ts
+src/lib/                 catalog.ts (cached DB reads), catalog-filter.ts, cart/, forms/schemas.ts,
+                         security/request-guard.ts (rate limit, Turnstile), uploads.ts,
+                         references.ts (INS-/QUO-/DLR-/MSG- numbers), money.ts, pricing.ts
+tests/unit/              catalog, pricing, store config, storefront (cart, filters, forms, uploads)
 ```
+
+## Catalog data
+
+`src/data/catalog.ts` is the source of truth for products until the CRM takes over. The seed
+upserts everything (safe to re-run). Prices are in pesos there and stored as integer
+**centavos**; the range rule applies (White/Black = low end, Custom = high end).
+
+- `parts: 2` marks two-component products (Part A + Part B). Ones confirmed by a data sheet are
+  commented "TDS shows Part A + Part B cans"; the rest are marked TODO for client confirmation.
+- `tds` links a product to a file in `public/docs/tds/`. Every sheet is registered in
+  `src/data/technical-data-sheets.ts` with its printed code/title, match status and notes.
+
+## Product photos
+
+Each can product has `public/images/products/<slug>.webp`: the client's flat label artwork
+(green = single-part, blue Part A + red Part B = two-part) wrapped onto a rendered tinplate
+gallon can, with the product code printed in the label's white panel. Bagged products use the
+drawn sack illustration. The seed links an image when the file exists. Photos uploaded later
+(any other URL) are never touched by the seed.
+
+To regenerate after adding or changing products (Python 3.11+ with numpy,
+opencv-python-headless and Pillow):
+
+```bash
+npx tsx scripts/product-images/export-products.ts > scripts/product-images/products.json
+python scripts/product-images/make_cans.py
+npm run db:seed
+```
+
+## Inquiry forms
+
+Book inspection, request a quote, dealer application and contact all create a `Lead` with a
+reference number. Every form has a honeypot, a per-IP rate limit (5 per 10 minutes, stored
+hashed), optional Cloudflare Turnstile (`TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY`)
+and RA 10173 consent. Uploads: JPG/PNG/WebP/PDF, ≤ 5 MB, ≤ 5 files, type checked from the file
+bytes; stored privately in Vercel Blob (`BLOB_READ_WRITE_TOKEN`), or in the git-ignored
+`storage/` folder in development.
 
 ## Money
 
 All prices are stored as integer **centavos** (₱1.00 = 100) and always recalculated on the
-server from the database.
+server from the database. Prices kept in the browser basket are for display only.
 
 ## Coming in later stages
 
-PayMongo test/live mode, Gmail App Password setup, CRM webhook schema, Vercel deployment and
-pointing the domain.
+Checkout and PayMongo (test/live), order emails with PDF, the CRM webhook and `/api/v1`,
+Vercel deployment and pointing the domain.
