@@ -3,7 +3,7 @@
 Online store and inquiry gateway for **Coverall Preventive Products and Maintenance Inc.**
 Replaces the WordPress.com site at coverallincorporatedcom.wordpress.com.
 
-> Status: **Stage 4 — basket and checkout** complete. Next: Stage 5 (PayMongo payments).
+> Status: **Stage 5 — payments** complete. Next: Stage 6 (order emails and PDF).
 > See [docs/CHANGELOG.md](docs/CHANGELOG.md) for what each stage added.
 
 The site has **no user accounts**. Customers order and inquire as guests; orders and leads are
@@ -118,6 +118,34 @@ npm run db:seed
   cash on delivery (zones that allow it), pay on pick-up.
 - **Order numbers** `CPPMI-YYYYMMDD-NNNN` (Philippine date, atomic daily counter). The
   confirmation page is reached by an unguessable 32-character link token, not the order id.
+
+## Payments (PayMongo)
+
+Online payment uses PayMongo **Checkout Sessions**: after placing an order the customer is sent
+to PayMongo's hosted page (GCash, Maya, cards, QR Ph, online banking — whatever is enabled on
+your PayMongo account). The order is marked paid **only by the signed webhook**, never by the
+customer returning to the site.
+
+Setup:
+
+1. In the PayMongo dashboard → Developers, copy the **secret** and **public** keys into
+   `PAYMONGO_SECRET_KEY` / `PAYMONGO_PUBLIC_KEY`. `sk_test_…` keys = test mode (no real
+   money); `sk_live_…` = live. The site detects the mode from the key.
+2. Create a webhook pointing to `https://<your-domain>/api/webhooks/paymongo` for the event
+   `checkout_session.payment.paid`, and put the returned `whsk_…` secret in
+   `PAYMONGO_WEBHOOK_SECRET`. (Create separate webhooks for test and live keys.)
+3. "Pay online" appears at checkout only when both the secret key and webhook secret are set.
+
+Safeguards: the webhook verifies the `Paymongo-Signature` HMAC (5-minute replay window),
+ignores events from the other mode, records every event once (`WebhookEvent`, unique per event
+id) in the same transaction as the order update, and only marks an order paid when the amount
+equals the order total — otherwise it flags the order "verifying" for a person to check.
+Checkout line items always add up to the order total or no session is created. Orders whose
+delivery fee is still to be quoted can't be paid online until the fee is set.
+
+**Bank transfer:** the order page shows the bank details (from the `bankAccounts` setting) and
+lets the customer upload a proof of payment (image/PDF ≤ 5 MB, stored privately); the order
+then shows "Proof received — verifying".
 
 ## Inquiry forms
 

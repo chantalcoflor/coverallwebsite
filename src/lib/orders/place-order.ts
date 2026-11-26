@@ -10,6 +10,8 @@ import {
 } from "@/lib/checkout/rules";
 import type { CheckoutData, PlaceOrderResult } from "@/lib/checkout/schema";
 import { db } from "@/lib/db";
+import { onOrderCreated } from "@/lib/orders/events";
+import { startOnlinePayment } from "@/lib/orders/payments";
 import { isPaymongoConfigured } from "@/lib/env";
 import { formatPHP } from "@/lib/money";
 import { unitPriceFor } from "@/lib/pricing";
@@ -247,7 +249,8 @@ export async function placeOrder(data: CheckoutData): Promise<PlaceOrderResult> 
   const token = randomBytes(24).toString("base64url");
   const now = new Date();
 
-  await db.order.create({
+  const order = await db.order.create({
+    select: { id: true },
     data: {
       orderNumber,
       publicToken: token,
@@ -295,5 +298,17 @@ export async function placeOrder(data: CheckoutData): Promise<PlaceOrderResult> 
     },
   });
 
-  return { ok: true, orderNumber, token, redirectUrl: `/order/${token}` };
+  await onOrderCreated(order.id);
+
+  // Online payment: send the customer straight to PayMongo. If the session can't be created,
+  // the order page offers a "Pay now" retry.
+  let redirectUrl = `/order/${token}`;
+  if (data.paymentMethod === "PAYMONGO") {
+    try {
+      redirectUrl = await startOnlinePayment(order.id);
+    } catch (err) {
+      console.error(`[checkout] PayMongo session for ${orderNumber} failed`, err);
+    }
+  }
+  return { ok: true, orderNumber, token, redirectUrl };
 }

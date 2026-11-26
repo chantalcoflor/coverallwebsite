@@ -81,7 +81,9 @@ export function allowedPaymentMethods(opts: {
   payOnPickupAllowed: boolean;
 }): PaymentMethodName[] {
   const out: PaymentMethodName[] = [];
-  if (opts.paymongoEnabled) out.push("PAYMONGO");
+  // Online payment needs a known total: not for delivery zones whose fee is quoted later.
+  const feeUnknown = opts.fulfillment === "DELIVERY" && opts.zone?.feeCentavos === null;
+  if (opts.paymongoEnabled && !feeUnknown) out.push("PAYMONGO");
   out.push("BANK_TRANSFER");
   if (opts.fulfillment === "DELIVERY" && opts.zone?.codAllowed && opts.zone.feeCentavos !== null) {
     out.push("COD");

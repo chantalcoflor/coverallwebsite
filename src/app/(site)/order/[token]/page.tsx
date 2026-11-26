@@ -15,6 +15,8 @@ import {
 import { PAYMENT_LABELS } from "@/lib/checkout/rules";
 import { getStoreSettings } from "@/lib/settings";
 
+import { PayNowButton, ProofUpload } from "./payment-actions";
+
 export const metadata: Metadata = {
   title: "Your Order",
   robots: { index: false, follow: false },
@@ -24,14 +26,18 @@ export default function OrderPage(props: PageProps<"/order/[token]">) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-white" />}>
-        <OrderDetails params={props.params} />
+        <OrderDetails params={props.params} searchParams={props.searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function OrderDetails({ params }: Pick<PageProps<"/order/[token]">, "params">) {
+async function OrderDetails({
+  params,
+  searchParams,
+}: Pick<PageProps<"/order/[token]">, "params" | "searchParams">) {
   const { token } = await params;
+  const returnedFromPayment = (await searchParams).paid === "1";
   const order = await getOrderByToken(token);
   if (!order) notFound();
   const settings = await getStoreSettings();
@@ -63,6 +69,13 @@ async function OrderDetails({ params }: Pick<PageProps<"/order/[token]">, "param
           />
         </dl>
       </header>
+
+      {!paid && returnedFromPayment && order.paymentMethod === "PAYMONGO" && (
+        <p className="rounded-2xl bg-sand-100 px-5 py-4 text-sm text-ink-800" role="status">
+          Thanks! We&apos;re confirming your payment with PayMongo — this page updates in a moment.
+          Refresh if the status hasn&apos;t changed.
+        </p>
+      )}
 
       {!paid && (
         <PaymentInstructions
@@ -228,7 +241,14 @@ function PaymentInstructions({
               </li>
             ))}
           </ul>
-          <p>Then email your proof of payment to {site.contact.email} with your order number.</p>
+          {order.paymentStatus === "AWAITING_VERIFICATION" ? (
+            <p className="rounded-xl bg-white px-4 py-3 font-medium text-ink-950 ring-1 ring-orange-200">
+              We received your proof of payment and are verifying it. We&apos;ll email you once
+              it&apos;s confirmed.
+            </p>
+          ) : (
+            <ProofUpload token={order.publicToken} />
+          )}
         </div>
       )}
       {order.paymentMethod === "COD" && (
@@ -243,12 +263,24 @@ function PaymentInstructions({
           We&apos;ll email you when your order is ready.
         </p>
       )}
-      {order.paymentMethod === "PAYMONGO" && (
-        <p className="mt-3 text-sm text-ink-800">
-          Online payment hasn&apos;t been completed yet. Our team will contact you with a payment
-          link.
-        </p>
-      )}
+      {order.paymentMethod === "PAYMONGO" &&
+        (order.paymentStatus === "AWAITING_VERIFICATION" ? (
+          <p className="mt-3 text-sm text-ink-800">
+            We received a payment and are checking it against your order. We&apos;ll email you
+            shortly.
+          </p>
+        ) : order.fulfillment === "DELIVERY" && order.deliveryFeeCentavos === null ? (
+          <p className="mt-3 text-sm text-ink-800">
+            We&apos;ll email you a payment link once your delivery fee is confirmed.
+          </p>
+        ) : (
+          <>
+            <p className="mt-3 text-sm text-ink-800">
+              Your order is reserved but not yet paid. Complete the payment securely on PayMongo.
+            </p>
+            <PayNowButton token={order.publicToken} amount={formatPHP(order.totalCentavos)} />
+          </>
+        ))}
     </section>
   );
 }

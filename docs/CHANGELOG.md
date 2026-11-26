@@ -1,5 +1,26 @@
 # Changelog
 
+## Stage 5 — Payments (2026-11-27)
+
+- **PayMongo Checkout Sessions** (`src/lib/payments/paymongo.ts`): online-payment orders go
+  straight to PayMongo after checkout (GCash, Maya, QR Ph, cards, GrabPay, ShopeePay, online
+  banking). Line items include the delivery fee (and VAT when prices are exclusive) and must
+  equal the order total.
+- **Webhook** `POST /api/webhooks/paymongo`: HMAC signature check (`Paymongo-Signature`,
+  test/live, 5-minute window), mode check, exactly-once processing via `WebhookEvent` in the
+  same transaction as the order update, amount check. A paid event sets payment status and
+  status to Paid, stores the PayMongo payment id, method and reference, and adds a timeline
+  entry. Mismatched amounts are flagged for verification instead.
+- **Order page**: "Pay now" (new Checkout Session) for unpaid online orders; a "confirming your
+  payment" note when returning from PayMongo; bank-transfer proof-of-payment upload (private
+  storage) that switches the order to "Proof received — verifying".
+- Online payment is not offered while a delivery fee is still to be quoted.
+- Order lifecycle hooks (`src/lib/orders/events.ts`): `onOrderCreated`, `onOrderPaid`,
+  `onPaymentProofUploaded` — wired to emails and the CRM in Stages 6–7.
+- Tests: signature parsing/verification (tampering, wrong secret, replay, mode), checkout line
+  totals, online-payment availability (113 tests). Webhook verified end to end against the
+  running site (bad signature 401, other-mode ignored, paid, duplicate ignored).
+
 ## Stage 4 — Basket and checkout (2026-11-27)
 
 - **Basket page** (`/basket`): lines with photo, color swatch and code, quantity steppers,
