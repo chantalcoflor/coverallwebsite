@@ -1,5 +1,30 @@
 # Changelog
 
+## Stage 7 — CRM integration (2026-11-27)
+
+- **Outgoing webhooks** (`src/lib/crm/outbox.ts`): `CrmAdapter` interface with a generic
+  signed-JSON adapter. Events `order.created`, `order.paid`, `order.payment_proof_uploaded`,
+  `lead.inspection_requested`, `lead.quote_requested`, `lead.dealer_applied`,
+  `lead.contact_received`. Body snapshot stored in `CrmEvent`; `X-CPPMI-Event`,
+  `X-CPPMI-Delivery` and `X-CPPMI-Signature` (`t=…,v1=` HMAC-SHA256) headers; atomic claim,
+  retries after 1/5/30 minutes; `/api/cron/crm` + Vercel Cron.
+- **REST API `/api/v1`** with scoped API keys (SHA-256 hashed, per-key rate limit):
+  `GET /orders` (filters, cursor pagination, `updatedSince`), `GET|PATCH /orders/{orderNumber}`,
+  `GET /leads`, `GET|PATCH /leads/{reference}`, `GET /uploads/{id}` (private files from Vercel
+  Blob or local storage).
+- **Order back-office actions** (`src/lib/orders/admin.ts`): status changes validated by
+  transition rules (pick-up vs delivery aware), payment confirmation (triggers paid emails +
+  `order.paid`), quoted delivery fee (recomputes VAT/total), admin notes; every change on the
+  timeline as actor `CRM`; customer status emails ("Ready for pick-up", "Out for delivery", …).
+- One JSON schema for orders and leads shared by webhooks and API (`src/lib/crm/serialize.ts`).
+- `npm run api-key -- create|list|revoke`.
+- `docs/crm-integration.md`: events, signature verification (Node, Python, PHP), retries,
+  API reference, status rules and object schemas.
+- Tests: signature round-trip/tampering, API key format and scopes, status transitions
+  (125 tests). Verified live against a local fake CRM: valid signed events for an order and
+  all lead types; API auth (401/403), rules (422), payment confirmation and status emails,
+  private file download.
+
 ## Stage 6 — Emails and PDF order form (2026-11-27)
 
 - **EmailProvider** (`src/lib/email/provider.ts`): Gmail SMTP via Nodemailer or Resend; in

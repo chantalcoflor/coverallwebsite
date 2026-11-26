@@ -1,6 +1,8 @@
 import "server-only";
 
 import { db } from "@/lib/db";
+import { enqueueCrmEvent, scheduleCrmQueueRun, type CrmEventName } from "@/lib/crm/outbox";
+import { loadLeadJson } from "@/lib/crm/serialize";
 import { scheduleEmailQueueRun } from "@/lib/email/dispatch";
 import { companyRecipients } from "@/lib/email/provider";
 import { enqueueEmail } from "@/lib/email/queue";
@@ -9,6 +11,16 @@ import {
   leadCompanyEmail,
   type LeadForEmail,
 } from "@/lib/email/templates";
+
+const LEAD_EVENTS: Record<
+  "SITE_INSPECTION" | "QUOTATION" | "DEALER_APPLICATION" | "CONTACT",
+  CrmEventName
+> = {
+  SITE_INSPECTION: "lead.inspection_requested",
+  QUOTATION: "lead.quote_requested",
+  DEALER_APPLICATION: "lead.dealer_applied",
+  CONTACT: "lead.contact_received",
+};
 
 /** Lead hook: notify the team (reply-to = customer) and acknowledge the customer. */
 export async function onLeadCreated(leadId: string): Promise<void> {
@@ -82,6 +94,15 @@ export async function onLeadCreated(leadId: string): Promise<void> {
     });
     scheduleEmailQueueRun();
   } catch (err) {
-    console.error("[lead-events] onLeadCreated failed", err);
+    console.error("[lead-events] onLeadCreated emails failed", err);
+  }
+
+  try {
+    const data = await loadLeadJson(leadId);
+    if (!data) return;
+    await enqueueCrmEvent(LEAD_EVENTS[data.type], { lead: data });
+    scheduleCrmQueueRun();
+  } catch (err) {
+    console.error("[lead-events] onLeadCreated CRM failed", err);
   }
 }

@@ -361,3 +361,23 @@ export function leadAcknowledgementEmail(l: LeadForEmail): RenderedEmail {
     text: `Thank you, we received your ${title.toLowerCase()} (reference ${l.reference}). ${ACK[l.type]}`,
   };
 }
+
+// ── order status updates (set by the CRM through /api/v1) ──────────────────
+
+export function orderStatusEmail(
+  o: OrderForEmail,
+  status: { title: string; body: string },
+  note: string | null,
+): RenderedEmail {
+  const first = o.customerName.split(" ")[0] ?? o.customerName;
+  const body =
+    p(`Hi ${esc(first)}, here's an update on your order <strong>${esc(o.orderNumber)}</strong>:`) +
+    `<p style="margin:0 0 14px;padding:14px 16px;background:${C.sand};border-radius:12px;font-size:16px;"><strong>${esc(status.title)}</strong><br><span style="font-size:14px;">${esc(status.body)}</span></p>` +
+    (note ? p(esc(note)) : "") +
+    button(orderUrl(o), "View your order");
+  return {
+    subject: `Order ${o.orderNumber}: ${status.title}`,
+    html: layout({ preheader: `${status.title} — ${o.orderNumber}`, heading: status.title, body }),
+    text: `Order ${o.orderNumber}: ${status.title}\n${status.body}${note ? `\n${note}` : ""}\n${orderUrl(o)}`,
+  };
+}

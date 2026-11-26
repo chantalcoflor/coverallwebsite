@@ -3,7 +3,7 @@
 Online store and inquiry gateway for **Coverall Preventive Products and Maintenance Inc.**
 Replaces the WordPress.com site at coverallincorporatedcom.wordpress.com.
 
-> Status: **Stage 6 — emails and PDF** complete. Next: Stage 7 (CRM integration).
+> Status: **Stage 7 — CRM integration** complete. Next: Stage 8 (back office).
 > See [docs/CHANGELOG.md](docs/CHANGELOG.md) for what each stage added.
 
 The site has **no user accounts**. Customers order and inquire as guests; orders and leads are
@@ -175,6 +175,21 @@ characters (no spaces) in `SMTP_PASSWORD`. Gmail sends as the signed-in address,
 **PDF order form:** `/api/orders/<token>/pdf` (linked from the order page) and attached to
 order emails — letterhead, customer, delivery or pick-up, items, totals, bank details for
 transfers. Amounts read "PHP 1,250.00" (the PDF's built-in font has no peso sign).
+
+## CRM / HRIS integration
+
+Full guide for the CRM developer: **[docs/crm-integration.md](docs/crm-integration.md)**.
+
+- **Webhooks (site → CRM):** `order.created`, `order.paid`, `order.payment_proof_uploaded`
+  and the four `lead.*` events are POSTed as JSON to `CRM_WEBHOOK_URL`, signed with
+  `X-CPPMI-Signature` (HMAC-SHA256, `CRM_WEBHOOK_SECRET`). Stored in the `CrmEvent` outbox,
+  sent right after the request, retried after 1/5/30 minutes (`/api/cron/crm`).
+- **REST API (CRM → site):** `/api/v1/orders`, `/api/v1/leads`, `/api/v1/uploads` with
+  scoped API keys. The CRM can list and sync orders and leads, change order status (with
+  business rules and automatic customer emails), confirm bank-transfer/COD payments, set
+  quoted delivery fees and download private files.
+- **API keys:** `npm run api-key -- create "CRM/HRIS" orders:read,orders:write,leads:read,leads:write,uploads:read`
+  (printed once; only the hash is stored), `npm run api-key -- list`, `npm run api-key -- revoke <prefix>`.
 
 ## Inquiry forms
 

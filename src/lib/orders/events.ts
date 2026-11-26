@@ -1,5 +1,7 @@
 import "server-only";
 
+import { enqueueCrmEvent, scheduleCrmQueueRun, type CrmEventName } from "@/lib/crm/outbox";
+import { loadOrderJson } from "@/lib/crm/serialize";
 import { scheduleEmailQueueRun } from "@/lib/email/dispatch";
 import { companyRecipients } from "@/lib/email/provider";
 import { enqueueEmail } from "@/lib/email/queue";
@@ -16,6 +18,15 @@ import { getStoreSettings } from "@/lib/settings";
  * Order lifecycle hooks: queue notifications (and, from Stage 7, CRM events). A failure here
  * is logged and never breaks the checkout or webhook that triggered it.
  */
+async function crm(event: CrmEventName, orderId: string): Promise<void> {
+  await safely(`crm ${event}`, async () => {
+    const data = await loadOrderJson(orderId);
+    if (!data) return;
+    await enqueueCrmEvent(event, { order: data });
+    scheduleCrmQueueRun();
+  });
+}
+
 async function safely(name: string, fn: () => Promise<void>): Promise<void> {
   try {
     await fn();
@@ -47,6 +58,7 @@ export async function onOrderCreated(orderId: string): Promise<void> {
     });
     scheduleEmailQueueRun();
   });
+  await crm("order.created", orderId);
 }
 
 export async function onOrderPaid(orderId: string): Promise<void> {
@@ -69,6 +81,7 @@ export async function onOrderPaid(orderId: string): Promise<void> {
     });
     scheduleEmailQueueRun();
   });
+  await crm("order.paid", orderId);
 }
 
 export async function onPaymentProofUploaded(orderId: string): Promise<void> {
@@ -84,4 +97,5 @@ export async function onPaymentProofUploaded(orderId: string): Promise<void> {
     });
     scheduleEmailQueueRun();
   });
+  await crm("order.payment_proof_uploaded", orderId);
 }
