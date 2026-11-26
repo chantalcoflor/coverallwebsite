@@ -3,7 +3,7 @@
 Online store and inquiry gateway for **Coverall Preventive Products and Maintenance Inc.**
 Replaces the WordPress.com site at coverallincorporatedcom.wordpress.com.
 
-> Status: **Stage 7 — CRM integration** complete. Next: Stage 8 (back office).
+> Status: **Stage 8 — back office** complete. Next: Stage 9 (polish, analytics, E2E test).
 > See [docs/CHANGELOG.md](docs/CHANGELOG.md) for what each stage added.
 
 The site has **no user accounts**. Customers order and inquire as guests; orders and leads are
@@ -190,6 +190,20 @@ Full guide for the CRM developer: **[docs/crm-integration.md](docs/crm-integrati
   quoted delivery fees and download private files.
 - **API keys:** `npm run api-key -- create "CRM/HRIS" orders:read,orders:write,leads:read,leads:write,uploads:read`
   (printed once; only the hash is stored), `npm run api-key -- list`, `npm run api-key -- revoke <prefix>`.
+
+## Back office (no admin login)
+
+The CRM/HRIS is the back office. Besides orders and leads, `/api/v1` manages the store — see
+[docs/crm-integration.md](docs/crm-integration.md#back-office-catalog-settings-and-operations):
+
+- **Catalog:** show/hide products, availability, featured, quote-only, copy, coverage rates;
+  single or bulk price updates (a new price list in one call); factory colors.
+- **Settings:** bank accounts, minimum order, pick-up details, announcement bar, VAT.
+- **Delivery zones:** fees ("quoted" = `null`), COD, regions/provinces.
+- **Operations:** failed/pending email and CRM events, one-call retry.
+
+Changes appear on the website on the next page load (cache tags are revalidated with no
+stale window). Give each tool its own key with only the scopes it needs.
 
 ## Inquiry forms
 

@@ -137,14 +137,19 @@ npm run api-key -- list
 npm run api-key -- revoke cppmi_AbCdE
 ```
 
-| Scope          | Allows                                                            |
-| -------------- | ----------------------------------------------------------------- |
-| `orders:read`  | `GET /orders`, `GET /orders/{orderNumber}`                        |
-| `orders:write` | `PATCH /orders/{orderNumber}`                                     |
-| `leads:read`   | `GET /leads`, `GET /leads/{reference}`                            |
-| `leads:write`  | `PATCH /leads/{reference}`                                        |
-| `uploads:read` | `GET /uploads/{id}` (proofs of payment, site photos, attachments) |
-| `*`            | Everything                                                        |
+| Scope            | Allows                                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| `orders:read`    | `GET /orders`, `GET /orders/{orderNumber}`                                                           |
+| `orders:write`   | `PATCH /orders/{orderNumber}`                                                                        |
+| `leads:read`     | `GET /leads`, `GET /leads/{reference}`                                                               |
+| `leads:write`    | `PATCH /leads/{reference}`                                                                           |
+| `uploads:read`   | `GET /uploads/{id}` (proofs of payment, site photos, attachments)                                    |
+| `catalog:read`   | `GET /products`, `GET /products/{slug}`                                                              |
+| `catalog:write`  | `PATCH /products/{slug}`, `POST /products/{slug}/colors`, `PATCH /variants`, `PATCH /variants/{sku}` |
+| `settings:read`  | `GET /settings`, `GET /delivery-zones`                                                               |
+| `settings:write` | `PUT /settings/{key}`, `PATCH /delivery-zones/{code}`                                                |
+| `ops`            | `GET /ops/outbox`, `POST /ops/outbox`                                                                |
+| `*`              | Everything                                                                                           |
 
 Each key is limited to **600 requests per minute**.
 
@@ -240,6 +245,43 @@ Upload ids are listed in each order's and lead's `uploads[]` (with a ready-made
 the URL only works with an API key.
 
 ---
+
+### Back office: catalog, settings and operations
+
+The website has no admin login — these endpoints let the CRM/HRIS (or a small internal tool)
+manage the store. Changes show on the website on the next page load.
+
+**Catalog**
+
+| Endpoint                                   | Body                                                                                                                                                         | Notes                                                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `GET /products?category=latex&active=true` | —                                                                                                                                                            | Every product with `variants[]` (sku, kind, price) and `colors[]`                                                             |
+| `PATCH /products/{slug}`                   | `{ name?, shortDescription?, description?, isActive?, isAvailable?, isFeatured?, isQuoteOnly?, coverageSqmPerUnit?, sdsUrl?, metaTitle?, metaDescription? }` | `isActive:false` hides a product; `isAvailable:false` shows it as unavailable; `coverageSqmPerUnit:null` hides the calculator |
+| `PATCH /variants/{sku}`                    | `{ priceCentavos?, dealerPriceCentavos?, isAvailable? }`                                                                                                     | `priceCentavos:null` makes it "Request a Quote"                                                                               |
+| `PATCH /variants`                          | `[{ "sku": "C-RP100-WHT", "priceCentavos": 78000 }, …]`                                                                                                      | Bulk (≤ 500), all-or-nothing — an unknown sku rejects the batch. Use it for a new price list                                  |
+| `POST /products/{slug}/colors`             | `{ name, hex, isActive?, sortOrder? }`                                                                                                                       | Adds or updates a factory color (`isActive:false` hides it)                                                                   |
+
+SKUs follow `<code without spaces>-<WHT|BLK|CUS|STD>`, e.g. `C-RP100-WHT`, `C-PU202F-CUS`,
+`C-EP46-STD`. Remember the range rule: White/Black carry the low price, Custom the high one.
+
+**Settings** — `GET /settings` returns all; `PUT /settings/{key}` replaces one (the body is the
+new value):
+
+| Key                    | Value                                                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `bankAccounts`         | `[{ "bank", "accountName", "accountNumber", "branch"? }]` (1–5) — shown on order pages, emails and the PDF |
+| `minimumOrderCentavos` | integer, `0` = no minimum                                                                                  |
+| `pickup`               | `{ "enabled", "label", "address", "payOnPickupAllowed" }`                                                  |
+| `announcement`         | `{ "enabled", "text", "href" }` — top banner; `href` must be a site path or `https://`                     |
+| `vat`                  | `{ "mode": "inclusive"\|"exclusive", "rateBps": 1200 }`                                                    |
+
+**Delivery zones** — `GET /delivery-zones`; `PATCH /delivery-zones/{code}` with
+`{ name?, feeCentavos? (null = quoted after the order), codAllowed?, isActive?, regionCodes?,
+provinceCodes? }` (10-digit PSGC codes; a province match wins over a region match).
+
+**Operations** — `GET /ops/outbox?status=FAILED|PENDING` shows email and CRM outbox counts
+and the latest problem rows; `POST /ops/outbox` with `{ "type": "email"|"crm", "ids"?: [...] }`
+re-queues FAILED rows (all of that type when `ids` is omitted) and sends them immediately.
 
 ## 3. Object schemas
 

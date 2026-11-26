@@ -1,5 +1,27 @@
 # Changelog
 
+## Stage 8 — Back office through the API (2026-11-27)
+
+The site has no admin login (the CRM/HRIS is the back office), so the admin features are API
+endpoints:
+
+- **Catalog:** `GET /api/v1/products`, `GET|PATCH /api/v1/products/{slug}` (visibility,
+  availability, featured, quote-only, copy, coverage rate, SDS link, SEO),
+  `POST /api/v1/products/{slug}/colors` (add/update/hide factory colors),
+  `PATCH /api/v1/variants/{sku}` and bulk `PATCH /api/v1/variants` (all-or-nothing, ≤ 500)
+  for prices and availability.
+- **Settings:** `GET /api/v1/settings`, `PUT /api/v1/settings/{key}` for bank accounts,
+  minimum order, pick-up, announcement bar and VAT — strictly validated.
+- **Delivery zones:** `GET /api/v1/delivery-zones`, `PATCH /api/v1/delivery-zones/{code}`.
+- **Operations:** `GET /api/v1/ops/outbox` (email/CRM counts and failures) and
+  `POST /api/v1/ops/outbox` (re-queue and send).
+- Changes revalidate the `catalog`, `settings` and `zones` cache tags immediately.
+- The announcement bar now reads the `announcement` setting.
+- New scopes: `catalog:read`, `catalog:write`, `settings:read`, `settings:write`, `ops`.
+- Tests for all back-office validation (130 tests). Verified live: a price change showed on
+  the product page on the next load and was restored; a bad bulk batch changed nothing;
+  announcement and zone fee edits applied and restored; unsafe links rejected.
+
 ## Stage 7 — CRM integration (2026-11-27)
 
 - **Outgoing webhooks** (`src/lib/crm/outbox.ts`): `CrmAdapter` interface with a generic

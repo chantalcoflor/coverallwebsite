@@ -12,7 +12,10 @@ export const API_SCOPES = [
   "uploads:read",
   "catalog:read",
   "catalog:write",
+  "settings:read",
   "settings:write",
+  /** Outbox monitoring and retries (emails, CRM events) */
+  "ops",
 ] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 

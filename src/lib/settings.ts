@@ -15,6 +15,7 @@ export interface StoreSettings {
   minimumOrderCentavos: number;
   pickup: { enabled: boolean; label: string; address: string; payOnPickupAllowed: boolean };
   bankAccounts: BankAccountConfig[];
+  announcement: { enabled: boolean; text: string; href: string };
 }
 
 export async function getStoreSettings(): Promise<StoreSettings> {
@@ -23,7 +24,9 @@ export async function getStoreSettings(): Promise<StoreSettings> {
   cacheTag("settings");
 
   const rows = await db.setting.findMany({
-    where: { key: { in: ["vat", "minimumOrderCentavos", "pickup", "bankAccounts"] } },
+    where: {
+      key: { in: ["vat", "minimumOrderCentavos", "pickup", "bankAccounts", "announcement"] },
+    },
   });
   const get = <T>(key: string, fallback: T): T =>
     (rows.find((r) => r.key === key)?.value as T | undefined) ?? fallback;
@@ -33,6 +36,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     minimumOrderCentavos: get("minimumOrderCentavos", storeConfig.minimumOrderCentavos),
     pickup: get("pickup", storeConfig.pickup),
     bankAccounts: get("bankAccounts", [...storeConfig.bankAccounts]),
+    announcement: get("announcement", storeConfig.announcement),
   };
 }
 
