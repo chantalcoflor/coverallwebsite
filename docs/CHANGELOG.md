@@ -1,5 +1,23 @@
 # Changelog
 
+## Stage 9 — Polish, analytics and end-to-end test (2026-11-27)
+
+- **Cookie consent + analytics:** GA4 and Meta Pixel load only after "Accept analytics";
+  choice remembered; "Cookie settings" in the footer; page views, `add_to_cart`, `purchase`
+  (once per order) and `generate_lead` events. No banner when no IDs are configured.
+- **Error page** for the site (`error.tsx`, with retry) and **Organization structured data**
+  (JSON-LD) on the home page.
+- **Fixed: checkout overflowed on phones** — page grids now use `minmax(0, 1fr)` columns, so
+  the step indicator can't widen the form beyond the screen (taps landed on the wrong
+  element). Applied to checkout, basket, order, form pages and the shop.
+- **Fixed: a quick click right after typing in the shop search could be cancelled** — the
+  search box now updates the URL with `history.replaceState` immediately instead of a
+  delayed router update.
+- **Playwright E2E** (`tests/e2e/checkout.spec.ts`), desktop + Pixel 7: search → color
+  required → basket → 4-step pick-up checkout → order confirmation; key pages render and never
+  overflow the screen. 4/4 passing.
+- README completed: deployment to Vercel, domain, crons, testing and a go-live checklist.
+
 ## Stage 8 — Back office through the API (2026-11-27)
 
 The site has no admin login (the CRM/HRIS is the back office), so the admin features are API

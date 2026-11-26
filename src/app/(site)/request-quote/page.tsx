@@ -41,7 +41,7 @@ export default async function RequestQuotePage() {
         intro="List the products and quantities you need. We'll reply with pricing, availability and delivery."
         crumbs={[{ label: "Request a Quote" }]}
       />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_22rem] lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-8">
         {/* Reads ?product= to pre-fill, so it renders on the client */}
         <Suspense fallback={<div className="h-[40rem] animate-pulse rounded-3xl bg-white" />}>
           <QuoteForm products={products} />

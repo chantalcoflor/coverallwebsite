@@ -15,6 +15,8 @@ import {
 import { PAYMENT_LABELS } from "@/lib/checkout/rules";
 import { getStoreSettings } from "@/lib/settings";
 
+import { PurchaseTracker } from "@/components/site/tracking";
+
 import { PayNowButton, ProofUpload } from "./payment-actions";
 
 export const metadata: Metadata = {
@@ -45,6 +47,7 @@ async function OrderDetails({
 
   return (
     <div className="space-y-8">
+      <PurchaseTracker orderNumber={order.orderNumber} totalCentavos={order.totalCentavos} />
       <header className="rounded-3xl bg-ink-950 p-8 text-white sm:p-10">
         <div className="flex items-center gap-3 text-orange-400">
           <CheckCircle2 className="size-6" aria-hidden />
@@ -85,7 +88,7 @@ async function OrderDetails({
         />
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="rounded-3xl border border-sand-200 bg-white p-6 shadow-soft sm:p-8">
           <h2 className="text-lg font-bold text-ink-950">Items</h2>
           <ul className="mt-4 divide-y divide-sand-100">

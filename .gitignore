@@ -38,6 +38,7 @@ yarn-error.log*
 /test-results/
 /playwright-report/
 /playwright/.cache/
+/blob-report/
 
 # local uploads (dev only; production uses Vercel Blob)
 /storage/

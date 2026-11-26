@@ -6,6 +6,7 @@ import { createContext, use, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { QuantityStepper } from "@/components/cart/cart-drawer";
+import { trackAddToCart } from "@/lib/analytics";
 import { clampQuantity, type NewCartLine } from "@/lib/cart/lines";
 import { useCart } from "@/lib/cart/store";
 import type { ProductDetail, ProductVariantDetail } from "@/lib/catalog";
@@ -384,6 +385,12 @@ export function PurchasePanel() {
       unitPriceCentavos: price,
     };
     add(line, quantity);
+    trackAddToCart({
+      id: product.code ?? product.slug,
+      name: product.name,
+      priceCentavos: price,
+      quantity,
+    });
     toast.success(`Added ${quantity} × ${product.name} to your basket`);
     setDrawerOpen(true);
   }

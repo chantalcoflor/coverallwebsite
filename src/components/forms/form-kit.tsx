@@ -15,6 +15,7 @@ import {
 import type { z } from "zod";
 
 import { storeConfig } from "@/config/store";
+import { trackLead } from "@/lib/analytics";
 import type { FormResult } from "@/lib/forms/schemas";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +61,7 @@ export function useLeadForm<S extends z.ZodType<FieldValues, FieldValues>>(opts:
       const res = await opts.action(fd);
       if (res.ok) {
         setStatus({ state: "done", reference: res.reference });
+        trackLead(res.reference.split("-")[0] ?? "lead");
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }

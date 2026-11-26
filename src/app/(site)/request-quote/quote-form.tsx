@@ -79,7 +79,7 @@ export function QuoteForm({ products }: { products: QuoteProductOption[] }) {
             const err = Array.isArray(itemErrors) ? itemErrors[i] : undefined;
             return (
               <li key={field.id} className="rounded-2xl bg-sand-100/70 p-4">
-                <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
                   <label className="block">
                     <span className="text-xs font-semibold text-ink-700">Product</span>
                     <select

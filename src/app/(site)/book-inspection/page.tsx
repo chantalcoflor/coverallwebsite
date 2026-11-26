@@ -36,7 +36,7 @@ export default function BookInspectionPage() {
         intro="Tell us about your project. We'll schedule a visit, recommend the right system and send you a quotation."
         crumbs={[{ label: "Book Inspection" }]}
       />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_22rem] lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-8">
         <InspectionForm />
         <ContactAside>
           <div className="rounded-3xl border border-sand-200 bg-white p-7">

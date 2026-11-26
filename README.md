@@ -3,12 +3,12 @@
 Online store and inquiry gateway for **Coverall Preventive Products and Maintenance Inc.**
 Replaces the WordPress.com site at coverallincorporatedcom.wordpress.com.
 
-> Status: **Stage 8 — back office** complete. Next: Stage 9 (polish, analytics, E2E test).
+> Status: **all 9 build stages complete** — ready for go-live setup (see the checklist below).
 > See [docs/CHANGELOG.md](docs/CHANGELOG.md) for what each stage added.
 
 The site has **no user accounts**. Customers order and inquire as guests; orders and leads are
-handed to CPPMI by email and, later, to the CRM/HRIS application through a signed webhook and
-the `/api/v1` API.
+handed to CPPMI by email and to the CRM/HRIS application through a signed webhook and the
+`/api/v1` API ([docs/crm-integration.md](docs/crm-integration.md)).
 
 ## Stack
 
@@ -49,6 +49,7 @@ isn't overloaded.
 | `db:start` / `db:stop`                  | Local Prisma Postgres                   |
 | `db:migrate` / `db:deploy`              | Migrations (dev / production)           |
 | `db:seed` / `db:studio` / `db:generate` | Seed catalog, open Studio, regen client |
+| `api-key -- create\|list\|revoke`       | Manage `/api/v1` keys                   |
 
 ## Project layout
 
@@ -205,6 +206,14 @@ The CRM/HRIS is the back office. Besides orders and leads, `/api/v1` manages the
 Changes appear on the website on the next page load (cache tags are revalidated with no
 stale window). Give each tool its own key with only the scopes it needs.
 
+## Analytics and cookies
+
+Google Analytics 4 (`NEXT_PUBLIC_GA4_ID`) and the Meta Pixel (`NEXT_PUBLIC_META_PIXEL_ID`) load
+**only after the visitor clicks "Accept analytics"** in the cookie banner (RA 10173). With no IDs
+set, no banner is shown and nothing loads. The choice is remembered; "Cookie settings" in the
+footer reopens the banner. Tracked events: page views, `add_to_cart`, `purchase` (once per
+order, on the order page) and `generate_lead` (inquiry forms).
+
 ## Inquiry forms
 
 Book inspection, request a quote, dealer application and contact all create a `Lead` with a
@@ -219,7 +228,54 @@ bytes; stored privately in Vercel Blob (`BLOB_READ_WRITE_TOKEN`), or in the git-
 All prices are stored as integer **centavos** (₱1.00 = 100) and always recalculated on the
 server from the database. Prices kept in the browser basket are for display only.
 
-## Coming in later stages
+## Testing
 
-Checkout and PayMongo (test/live), order emails with PDF, the CRM webhook and `/api/v1`,
-Vercel deployment and pointing the domain.
+```bash
+npm run test         # 130 Vitest unit tests (catalog vs price list, pricing, checkout rules,
+                     # payments, emails, CRM signatures, API keys, status rules, validation)
+npm run test:e2e     # Playwright: builds, starts on :3100 and runs the purchase flow and
+                     # page checks on desktop Chrome and a Pixel 7
+```
+
+The E2E test places a real order (`e2e.test@example.com`) — run it against a development or
+staging database only.
+
+## Deploying to Vercel
+
+1. **Database:** create a hosted Postgres (Neon, Supabase or Vercel Postgres). Use the
+   **pooled** connection string as `DATABASE_URL`. Leave `DATABASE_POOL_MAX` empty.
+2. **Import the GitHub repo** in Vercel (framework: Next.js). Add every variable from
+   `.env.example` under Project → Settings → Environment Variables. Set
+   `NEXT_PUBLIC_SITE_URL` to the final address, e.g. `https://www.coverall.ph`.
+3. **Migrate and seed once** from your computer with the production `DATABASE_URL`:
+   `npx prisma migrate deploy`, then `SEED_ALLOW_PRODUCTION=true npm run db:seed`.
+   (Re-running the seed overwrites catalog prices with `src/data/catalog.ts` — after go-live,
+   change prices through the API instead.)
+4. **Storage:** create a Vercel Blob store and add `BLOB_READ_WRITE_TOKEN` (uploads fail
+   without it in production).
+5. **Crons** in `vercel.json` (`/api/cron/emails`, `/api/cron/crm`) need `CRON_SECRET`. Vercel's
+   Hobby plan only runs crons once a day; use Pro for the 10-minute retry schedule.
+6. **Domain:** Vercel → Project → Domains → add the domain, then create the DNS records Vercel
+   shows (an `A` record for the apex and a `CNAME` for `www`) at your registrar. HTTPS is
+   automatic. Point the old WordPress.com address to the new site with a redirect or a notice.
+7. **PayMongo webhook:** register `https://<domain>/api/webhooks/paymongo` (see Payments).
+
+## Go-live checklist
+
+Placeholders and open questions still in the code (search for `TODO`):
+
+- [ ] **Bank accounts** — real details (`PUT /api/v1/settings/bankAccounts`, or
+      `src/config/store.ts` before seeding). Currently placeholders.
+- [ ] **Delivery fees** — confirm Cavite ₱500, Metro Manila ₱1,500, Rest of Luzon ₱3,000,
+      Visayas/Mindanao "quoted".
+- [ ] **Minimum order** (currently none) and **office hours** on the contact sidebar.
+- [ ] **PayMongo** live keys + webhook secret; test one real payment.
+- [ ] **Gmail App Password** (or Resend) and `EMAIL_COMPANY_RECIPIENTS`.
+- [ ] **Cloudflare Turnstile** keys (spam protection), **GA4 / Meta Pixel** IDs (optional).
+- [ ] **Legal pages** — privacy policy, terms of sale, delivery & returns are drafts for
+      review.
+- [ ] **Product copy** — short descriptions are drafts; confirm the code mismatches
+      (200LV/C-120LV, 220E/C-383, IF/C-808IE, CRB 10HB/C-CR10) and the part counts marked TODO in
+      `src/data/catalog.ts`.
+- [ ] **Coverage rates** for the 20 newer data sheets (the calculator stays hidden until set).
+- [ ] **API key** for the CRM/HRIS: `npm run api-key -- create "CRM/HRIS" …`.

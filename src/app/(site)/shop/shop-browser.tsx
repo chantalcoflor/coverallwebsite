@@ -1,8 +1,8 @@
 "use client";
 
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useDeferredValue, useMemo, useState } from "react";
 
 import { ProductCard } from "@/components/product/product-card";
 import type { CategorySummary, ProductCard as ProductCardData } from "@/lib/catalog";
@@ -21,30 +21,30 @@ interface ShopBrowserProps {
   categories: CategorySummary[];
 }
 
+/**
+ * Filters run in the browser, so the URL is updated with the native History API (Next.js keeps
+ * useSearchParams in sync). Unlike router.replace this never triggers a navigation, so a late
+ * search update can't cancel the customer's click on a product.
+ */
+function replaceUrl(pathname: string, qs: string) {
+  if (window.location.pathname !== pathname) return;
+  window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
+}
+
 export function ShopBrowser({ products, categories }: ShopBrowserProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const filters = useMemo(() => parseFilters(new URLSearchParams(searchParams)), [searchParams]);
 
-  // Search box is local state (instant typing); the URL follows after a short pause.
+  // Search box is local state (instant typing); the URL is kept in step via history.replaceState.
   const [query, setQuery] = useState(filters.q);
   const deferredQuery = useDeferredValue(query);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   function update(patch: Partial<ShopFilters>) {
     const next = filtersToParams({ ...filters, q: query, ...patch }).toString();
-    router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
+    replaceUrl(pathname, next);
   }
-
-  useEffect(() => {
-    if (query === filters.q) return;
-    const t = setTimeout(() => {
-      const next = filtersToParams({ ...filters, q: query }).toString();
-      router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
-    }, 300);
-    return () => clearTimeout(t);
-  }, [query, filters, pathname, router]);
 
   const results = useMemo(
     () => applyFilters(products, { ...filters, q: deferredQuery }),
@@ -113,7 +113,7 @@ export function ShopBrowser({ products, categories }: ShopBrowserProps) {
   );
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-10 pb-24 sm:px-6 lg:grid-cols-[15rem_1fr] lg:px-8">
+    <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-10 pb-24 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:px-8">
       <aside className="hidden lg:block">
         <div className="sticky top-28">{sidebar}</div>
       </aside>
@@ -129,7 +129,11 @@ export function ShopBrowser({ products, categories }: ShopBrowserProps) {
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                // URL updated synchronously (no timer that could fire mid-navigation)
+                setQuery(e.target.value);
+                replaceUrl(pathname, filtersToParams({ ...filters, q: e.target.value }).toString());
+              }}
               placeholder="Search by name or code, e.g. RP100, epoxy, roof"
               className="h-12 w-full rounded-full border border-sand-300 bg-white pr-4 pl-11 text-sm text-ink-950 shadow-soft outline-none placeholder:text-ink-300 focus:border-orange-500 focus:ring-3 focus:ring-orange-500/20"
             />
@@ -184,7 +188,7 @@ export function ShopBrowser({ products, categories }: ShopBrowserProps) {
               type="button"
               onClick={() => {
                 setQuery("");
-                router.replace(pathname, { scroll: false });
+                replaceUrl(pathname, "");
               }}
               className="inline-flex items-center gap-1 text-sm font-semibold text-orange-700 hover:underline"
             >

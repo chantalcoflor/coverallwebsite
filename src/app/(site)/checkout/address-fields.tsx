@@ -155,7 +155,7 @@ export function AddressFields({
         />
       </div>
       {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-      <div className="grid gap-5 sm:grid-cols-[1fr_9rem]">
+      <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_9rem]">
         <TextField
           form={form}
           name="address.street"

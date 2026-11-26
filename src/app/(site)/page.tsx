@@ -79,9 +79,43 @@ const categoryIcons: Record<string, typeof Droplets> = {
   "solvents-others": FlaskConical,
 };
 
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: site.legalName,
+  alternateName: [site.shortName, site.brandName],
+  url: site.url,
+  logo: `${site.url}/brand/logo-stacked.png`,
+  foundingDate: site.foundedOn,
+  email: site.contact.email,
+  telephone: site.contact.telephone.e164,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: `${site.address.line1}, ${site.address.barangay}`,
+    addressLocality: site.address.city,
+    addressRegion: site.address.province,
+    postalCode: site.address.postalCode,
+    addressCountry: site.address.countryCode,
+  },
+  contactPoint: site.contact.telephones.map((t) => ({
+    "@type": "ContactPoint",
+    telephone: t.e164,
+    contactType: "customer service",
+    areaServed: "PH",
+    availableLanguage: ["en", "fil"],
+  })),
+  sameAs: [site.social.facebook, site.social.instagram],
+};
+
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden bg-ink-950 text-white">
         {/* soft orange glow + fine grid for depth */}

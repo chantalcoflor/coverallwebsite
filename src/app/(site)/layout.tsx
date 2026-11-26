@@ -1,6 +1,7 @@
 import { CartDrawer, CartHydrator } from "@/components/cart/cart-drawer";
 import { AnnouncementBar } from "@/components/site/announcement-bar";
 import { ChatButtons } from "@/components/site/chat-buttons";
+import { ConsentAndAnalytics } from "@/components/site/consent-and-analytics";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
@@ -22,6 +23,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <ChatButtons />
       <CartDrawer />
       <CartHydrator />
+      <ConsentAndAnalytics />
     </>
   );
 }

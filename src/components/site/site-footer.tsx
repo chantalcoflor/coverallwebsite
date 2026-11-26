@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { legalNav, mainNav, secondaryNav } from "@/config/nav";
 import { site } from "@/config/site";
+import { CookieSettingsButton } from "@/components/site/tracking";
 import { companyProfile } from "@/data/company-profile";
 
 /** Cached so the static shell can include the year (Cache Components forbids raw `new Date()`). */
@@ -118,6 +119,9 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <CookieSettingsButton className="hover:text-white" />
+            </li>
           </ul>
         </div>
       </div>

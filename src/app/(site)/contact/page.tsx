@@ -27,7 +27,7 @@ export default function ContactPage() {
         intro="Questions about a product, an order or a project? Message us, call, or chat on Messenger or Viber."
         crumbs={[{ label: "Contact" }]}
       />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_22rem] lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-8">
         <ContactForm />
         <ContactAside />
       </div>

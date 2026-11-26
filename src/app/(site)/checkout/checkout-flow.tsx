@@ -232,7 +232,11 @@ export function CheckoutFlow({ config }: { config: CheckoutConfig }) {
   const belowMinimum = subtotal < config.minimumOrderCentavos;
 
   return (
-    <form onSubmit={submit} noValidate className="relative grid gap-8 lg:grid-cols-[1fr_24rem]">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="relative grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]"
+    >
       <Honeypot />
       <div className="space-y-6">
         <Stepper step={step} onJump={(i) => i < step && setStep(i)} />

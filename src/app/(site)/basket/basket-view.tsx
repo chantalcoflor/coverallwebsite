@@ -48,7 +48,7 @@ export function BasketView() {
   const subtotal = cartSubtotal(lines);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <ul className="divide-y divide-sand-200 rounded-3xl border border-sand-200 bg-white px-5 shadow-soft sm:px-8">
         {lines.map((line) => (
           <li key={line.lineId} className="flex gap-4 py-6 sm:gap-6">
