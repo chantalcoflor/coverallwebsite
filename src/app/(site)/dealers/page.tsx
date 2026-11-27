@@ -56,7 +56,7 @@ export default function DealersPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {benefits.map(({ icon: Icon, title, body }) => (
             <li key={title} className="rounded-3xl border border-sand-200 bg-white p-6">
-              <Icon className="size-5 text-orange-700" aria-hidden />
+              <Icon className="size-5 text-teal-700" aria-hidden />
               <h2 className="mt-4 font-bold text-ink-950">{title}</h2>
               <p className="mt-1 text-sm text-ink-700">{body}</p>
             </li>

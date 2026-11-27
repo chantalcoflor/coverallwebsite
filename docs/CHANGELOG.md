@@ -1,5 +1,16 @@
 # Changelog
 
+## Revert to the navy + teal design (2026-11-27)
+
+- **Palette and home page reverted** to the version before the white + charcoal redesign, at
+  the client's request: deep navy "ink", warm ivory/sand neutrals, logo orange for actions
+  and teal for links and labels. Emails and the PDF order form match again.
+- **Home page:** dark hero with search, project shortcuts and the rooftop duct photo (now
+  cropped so the ducts are the focus), best sellers, shop by project, "Hi, we're Coverall"
+  with recent work, ordering steps and the orange closing call to action.
+- Kept from the redesign: floating navigation, "Message us" button and email-or-phone
+  contact rule, tighter spacing, Bricolage Grotesque headings, E2E timeout fix.
+
 ## Home redesign, new palette and navigation (2026-11-27)
 
 - **New palette: clean white + charcoal, logo orange as the only accent.** The navy "ink"

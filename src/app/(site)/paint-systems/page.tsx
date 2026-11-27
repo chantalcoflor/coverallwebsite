@@ -68,7 +68,7 @@ export default async function PaintSystemsPage() {
                   </span>
                   <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-xs font-semibold tracking-wide text-orange-700 uppercase">
+                      <p className="text-xs font-semibold tracking-wide text-teal-700 uppercase">
                         {ROLE_LABEL[step.role] ?? step.role}
                         {step.coats ? ` · ${step.coats} coat${step.coats > 1 ? "s" : ""}` : ""}
                       </p>
@@ -100,7 +100,7 @@ export default async function PaintSystemsPage() {
           <Info className="mt-0.5 size-4 shrink-0 text-orange-700" aria-hidden />
           <p>
             These are general guides. Surface condition, exposure and use change the right system.{" "}
-            <Link href="/book-inspection" className="font-semibold text-orange-700 underline">
+            <Link href="/book-inspection" className="font-semibold text-teal-700 underline">
               Book a free site inspection
             </Link>{" "}
             and our team will specify and quote the system for your project.

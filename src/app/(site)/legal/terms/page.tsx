@@ -46,7 +46,7 @@ export default function TermsPage() {
       <h2>Delivery and returns</h2>
       <p>
         See our{" "}
-        <Link href="/legal/delivery-returns" className="font-semibold text-orange-700 underline">
+        <Link href="/legal/delivery-returns" className="font-semibold text-teal-700 underline">
           Delivery &amp; Returns
         </Link>{" "}
         policy.

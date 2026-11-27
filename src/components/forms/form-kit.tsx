@@ -283,7 +283,7 @@ export function ConsentField<T extends FieldValues, O extends FieldValues>({
           I agree that CPPMI may use my details to respond to this request, as described in the{" "}
           <Link
             href="/legal/privacy"
-            className="font-semibold text-orange-700 underline"
+            className="font-semibold text-teal-700 underline"
             target="_blank"
           >
             Privacy Policy

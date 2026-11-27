@@ -448,7 +448,7 @@ export function PurchasePanel() {
         Buying for a project?{" "}
         <Link
           href={`/request-quote?product=${product.slug}`}
-          className="font-semibold text-orange-700 underline-offset-4 hover:underline"
+          className="font-semibold text-teal-700 underline-offset-4 hover:underline"
         >
           Ask for bulk / project pricing
         </Link>
@@ -527,7 +527,7 @@ export function CoverageCalculator() {
           <button
             type="button"
             onClick={() => setQuantity(units)}
-            className="text-sm font-semibold text-orange-700 underline-offset-4 hover:underline"
+            className="text-sm font-semibold text-teal-700 underline-offset-4 hover:underline"
           >
             Use this quantity
           </button>

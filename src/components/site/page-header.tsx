@@ -78,8 +78,8 @@ export function PageHeader({
           </nav>
         )}
         {eyebrow && (
-          <p className={cn("eyebrow", ink ? "text-orange-400" : "text-orange-700")}>
-            <span className={cn("h-px w-8", ink ? "bg-orange-400" : "bg-orange-700")} aria-hidden />
+          <p className={cn("eyebrow", ink ? "text-orange-400" : "text-teal-700")}>
+            <span className={cn("h-px w-8", ink ? "bg-orange-400" : "bg-teal-700")} aria-hidden />
             {eyebrow}
           </p>
         )}

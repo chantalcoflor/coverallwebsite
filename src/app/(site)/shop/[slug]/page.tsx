@@ -131,7 +131,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/shop/[slug]">, "param
 
             <div className="space-y-6">
               <div>
-                <p className="eyebrow text-orange-700">
+                <p className="eyebrow text-teal-700">
                   {product.code ?? "COVERALL"} · {product.category.name}
                 </p>
                 <h1 className="mt-3 text-3xl leading-tight font-extrabold text-ink-950 sm:text-4xl">

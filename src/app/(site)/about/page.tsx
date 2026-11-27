@@ -81,7 +81,7 @@ export default function AboutPage() {
       <section className="bg-sand-100/60">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:px-8">
           <div className="rounded-3xl bg-white p-8 shadow-soft sm:p-10">
-            <p className="eyebrow text-orange-700">Mission</p>
+            <p className="eyebrow text-teal-700">Mission</p>
             <ul className="mt-6 space-y-4">
               {companyProfile.mission.map((m, i) => (
                 <li key={m} className="flex gap-4 text-ink-800">
@@ -122,7 +122,7 @@ export default function AboutPage() {
         <p className="mt-10">
           <Link
             href="/services"
-            className="font-semibold text-orange-700 underline-offset-4 hover:underline"
+            className="font-semibold text-teal-700 underline-offset-4 hover:underline"
           >
             See all services →
           </Link>

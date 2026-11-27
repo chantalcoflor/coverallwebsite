@@ -67,7 +67,7 @@ export function ConsentAndAnalytics() {
                 We use necessary cookies to run the store (like your basket). With your OK we also
                 use analytics cookies (Google Analytics, Meta) to understand visits and improve our
                 ads. See our{" "}
-                <Link href="/legal/privacy" className="font-semibold text-orange-700 underline">
+                <Link href="/legal/privacy" className="font-semibold text-teal-700 underline">
                   Privacy Policy
                 </Link>
                 .

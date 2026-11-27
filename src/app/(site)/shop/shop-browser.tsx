@@ -190,7 +190,7 @@ export function ShopBrowser({ products, categories }: ShopBrowserProps) {
                 setQuery("");
                 replaceUrl(pathname, "");
               }}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-orange-700 hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-teal-700 hover:underline"
             >
               <X className="size-3.5" aria-hidden />
               Clear filters
@@ -205,7 +205,7 @@ export function ShopBrowser({ products, categories }: ShopBrowserProps) {
             <p className="font-semibold text-ink-950">No products match your search.</p>
             <p className="mt-2 text-sm text-muted-foreground">
               Try another name or code, or{" "}
-              <a href="/request-quote" className="font-semibold text-orange-700 underline">
+              <a href="/request-quote" className="font-semibold text-teal-700 underline">
                 ask us for a quotation
               </a>{" "}
               — we manufacture many coatings not listed online.

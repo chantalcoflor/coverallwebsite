@@ -205,7 +205,7 @@ async function OrderDetails({
           </a>
           <p className="text-sm text-ink-700">
             Questions? Call {site.contact.telephone.display} or{" "}
-            <Link href="/contact" className="font-semibold text-orange-700 underline">
+            <Link href="/contact" className="font-semibold text-teal-700 underline">
               message us
             </Link>{" "}
             with your order number.

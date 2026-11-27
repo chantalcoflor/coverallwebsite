@@ -393,7 +393,7 @@ export function CheckoutFlow({ config }: { config: CheckoutConfig }) {
                   <Link
                     href="/legal/terms"
                     target="_blank"
-                    className="font-semibold text-orange-700 underline"
+                    className="font-semibold text-teal-700 underline"
                   >
                     Terms of Sale
                   </Link>{" "}
@@ -401,7 +401,7 @@ export function CheckoutFlow({ config }: { config: CheckoutConfig }) {
                   <Link
                     href="/legal/privacy"
                     target="_blank"
-                    className="font-semibold text-orange-700 underline"
+                    className="font-semibold text-teal-700 underline"
                   >
                     Privacy Policy
                   </Link>

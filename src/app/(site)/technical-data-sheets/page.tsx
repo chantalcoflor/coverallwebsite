@@ -101,7 +101,7 @@ export default async function TechnicalDataSheetsPage() {
         </ul>
         <p className="mt-10 text-sm text-muted-foreground">
           Need a sheet that isn&apos;t listed, or a Safety Data Sheet?{" "}
-          <Link href="/contact" className="font-semibold text-orange-700 underline">
+          <Link href="/contact" className="font-semibold text-teal-700 underline">
             Contact us
           </Link>
           .

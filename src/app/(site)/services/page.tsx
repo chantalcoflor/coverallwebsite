@@ -139,7 +139,7 @@ export default function ServicesPage() {
           </ol>
           <p className="mt-10 text-ink-700">
             Have drawings or a bill of materials?{" "}
-            <Link href="/request-quote" className="font-semibold text-orange-700 underline">
+            <Link href="/request-quote" className="font-semibold text-teal-700 underline">
               Send a quotation request
             </Link>{" "}
             and attach your files.

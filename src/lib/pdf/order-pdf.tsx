@@ -29,10 +29,10 @@ export function php(centavos: number): string {
 // Never hyphenate words (addresses and product names read badly when split).
 Font.registerHyphenationCallback((word) => [word]);
 
-const INK = "#1c1c1a";
+const INK = "#0c1e28";
 const ORANGE = "#fd6600";
 const MUTED = "#4b6573";
-const LINE = "#e6e6e3";
+const LINE = "#e9dfd3";
 
 const s = StyleSheet.create({
   page: { padding: 36, fontSize: 9.5, color: INK, fontFamily: "Helvetica" },
@@ -84,7 +84,7 @@ const s = StyleSheet.create({
   note: {
     marginTop: 18,
     padding: 10,
-    backgroundColor: "#f4f4f2",
+    backgroundColor: "#f4ede4",
     borderRadius: 6,
   },
   foot: {

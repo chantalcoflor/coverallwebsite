@@ -27,12 +27,12 @@ export function peso(centavos: number): string {
 }
 
 const C = {
-  ink: "#1c1c1a",
+  ink: "#0c1e28",
   orange: "#fd6600",
   orangeText: "#b84a00",
   muted: "#4b6573",
-  line: "#e6e6e3",
-  sand: "#f4f4f2",
+  line: "#e9dfd3",
+  sand: "#f4ede4",
   ivory: "#fbf8f4",
 };
 

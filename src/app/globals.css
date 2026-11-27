@@ -7,14 +7,13 @@
 /*
  * CPPMI design system
  * ───────────────────
- * Clean white + charcoal, with the logo orange (#FD6600) as the one accent.
- *   - "ink" is a neutral charcoal scale: text, dark bands, primary buttons.
- *   - "sand" is a neutral light-grey scale: tinted sections, borders, inputs.
- *   - Orange is kept for buying actions, highlights and small labels so it stays loud.
+ * Orange (logo #FD6600) is the hero color. Its complement is a deep midnight
+ * "ink" (blue-teal, close to the logo's #003233) used for dark sections and text.
+ * Warm ivory + sand neutrals replace stark white for a premium feel.
  *
  * Contrast rules (WCAG AA):
- *   - Orange is a FILL. Text on orange is ink-950 (≈ 7:1), never white (≈ 3:1).
- *   - Orange TEXT on light backgrounds uses orange-700 #B84A00 (≈ 5.3:1 on white).
+ *   - Orange is a FILL. Text on orange is ink-950 (≈ 5.9:1), never white (≈ 3:1).
+ *   - Orange TEXT on light backgrounds uses orange-700 #B84A00 (≈ 4.9:1 on ivory).
  *   - On ink backgrounds, orange-400/500 text is fine (≈ 6:1+).
  */
 @theme inline {
@@ -34,20 +33,28 @@
   --color-orange-700: #b84a00; /* AA text on light */
   --color-amber-400: #ff9933; /* logo light orange */
 
-  --color-ink-50: #fafaf9;
-  --color-ink-100: #f4f4f2;
-  --color-ink-200: #e2e2df;
-  --color-ink-300: #a6a6a1;
-  --color-ink-500: #5a5a55;
-  --color-ink-700: #3b3b38;
-  --color-ink-800: #292927;
-  --color-ink-900: #1c1c1a;
-  --color-ink-950: #111110;
+  --color-ink-50: #f2f6f9;
+  --color-ink-100: #e3ebf1;
+  --color-ink-200: #c5d4de;
+  --color-ink-300: #94acbc;
+  --color-ink-500: #4a6a80;
+  --color-ink-700: #1d4a66;
+  --color-ink-800: #12324a;
+  --color-ink-900: #0b2131;
+  --color-ink-950: #061521;
 
-  --color-ivory: #ffffff;
-  --color-sand-100: #f4f4f2;
-  --color-sand-200: #e6e6e3;
-  --color-sand-300: #d4d4d0;
+  /* Secondary accent from the logo's dark teal: links, labels, info (orange stays for CTAs) */
+  --color-teal-50: #e6f5f4;
+  --color-teal-100: #c4e8e6;
+  --color-teal-300: #6fc3bf;
+  --color-teal-500: #17908e;
+  --color-teal-600: #0f7674;
+  --color-teal-700: #0b5d5c;
+
+  --color-ivory: #fbf8f3;
+  --color-sand-100: #f4ede4;
+  --color-sand-200: #e9dfd3;
+  --color-sand-300: #d8cbbb;
 
   /* shadcn semantic mapping */
   --color-background: var(--background);
@@ -92,44 +99,44 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  --shadow-soft: 0 1px 2px rgb(20 20 18 / 0.04), 0 8px 24px -8px rgb(20 20 18 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(20 20 18 / 0.05), 0 24px 48px -16px rgb(20 20 18 / 0.22);
+  --shadow-soft: 0 1px 2px rgb(12 30 40 / 0.04), 0 8px 24px -8px rgb(12 30 40 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(12 30 40 / 0.05), 0 24px 48px -16px rgb(12 30 40 / 0.22);
 }
 
 :root {
   /* Height reserved at the top of each page for the floating nav (see SiteHeader) */
   --nav-space: 5.25rem;
-  --background: #ffffff; /* ivory */
-  --foreground: #1c1c1a; /* ink-900 */
+  --background: #fbf8f3; /* ivory */
+  --foreground: #0b2131; /* ink-900 */
   --card: #ffffff;
-  --card-foreground: #1c1c1a;
+  --card-foreground: #0b2131;
   --popover: #ffffff;
-  --popover-foreground: #1c1c1a;
+  --popover-foreground: #0b2131;
   --primary: #fd6600; /* orange fill */
-  --primary-foreground: #111110; /* ink text on orange */
-  --secondary: #1c1c1a; /* ink fill */
+  --primary-foreground: #061521; /* ink text on orange */
+  --secondary: #0b2131; /* ink fill */
   --secondary-foreground: #ffffff;
-  --muted: #f4f4f2; /* sand */
-  --muted-foreground: #5a5a55; /* ≥ 5:1 on ivory */
-  --accent: #fff4ec;
-  --accent-foreground: #b84a00;
+  --muted: #f4ede4; /* sand */
+  --muted-foreground: #4a6a80; /* ≥ 5:1 on ivory */
+  --accent: #e6f5f4;
+  --accent-foreground: #0b5d5c;
   --destructive: #c62828;
-  --border: #e6e6e3;
-  --input: #d4d4d0;
+  --border: #e9dfd3;
+  --input: #d8cbbb;
   --ring: #fd6600;
   --success: #1f7a4d;
   --warning: #b45309;
   --chart-1: #fd6600;
-  --chart-2: #1c1c1a;
+  --chart-2: #0c1e28;
   --chart-3: #ff9933;
-  --chart-4: #3b3b38;
-  --chart-5: #a6a6a1;
+  --chart-4: #1f4656;
+  --chart-5: #93a9b4;
   --radius: 0.75rem;
-  --sidebar: #1c1c1a;
-  --sidebar-foreground: #ececea;
+  --sidebar: #0c1e28;
+  --sidebar-foreground: #e2eaee;
   --sidebar-primary: #fd6600;
-  --sidebar-primary-foreground: #111110;
-  --sidebar-accent: #2c2c2a;
+  --sidebar-primary-foreground: #07131a;
+  --sidebar-accent: #143140;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgb(255 255 255 / 0.1);
   --sidebar-ring: #fd6600;
@@ -157,7 +164,7 @@
   }
   ::selection {
     background: #ffe3cf;
-    color: #111110;
+    color: #07131a;
   }
   @media (prefers-reduced-motion: reduce) {
     *,

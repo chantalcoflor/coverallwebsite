@@ -18,7 +18,7 @@ export default function SiteError({
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col items-center px-4 pt-[calc(var(--nav-space)+3rem)] pb-16 text-center sm:pb-20">
-      <p className="eyebrow text-orange-700">Something went wrong</p>
+      <p className="eyebrow text-teal-700">Something went wrong</p>
       <h1 className="mt-4 text-3xl font-extrabold text-ink-950 sm:text-4xl">
         Sorry — this page hit a snag
       </h1>

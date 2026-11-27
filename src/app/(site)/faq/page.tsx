@@ -42,7 +42,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         Yes. For projects and large volumes,{" "}
-        <Link href="/request-quote" className="font-semibold text-orange-700 underline">
+        <Link href="/request-quote" className="font-semibold text-teal-700 underline">
           request a quote
         </Link>{" "}
         and our sales team will reply with pricing.
@@ -54,7 +54,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         Yes. Our team inspects your site and gives you a quotation for free.{" "}
-        <Link href="/book-inspection" className="font-semibold text-orange-700 underline">
+        <Link href="/book-inspection" className="font-semibold text-teal-700 underline">
           Book an inspection
         </Link>{" "}
         or call {site.contact.telephone.display}.
@@ -67,7 +67,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
       <>
         Products with a data sheet have a “Technical Data Sheet” button on their page. You can also
         browse all{" "}
-        <Link href="/technical-data-sheets" className="font-semibold text-orange-700 underline">
+        <Link href="/technical-data-sheets" className="font-semibold text-teal-700 underline">
           technical data sheets
         </Link>
         .
@@ -79,7 +79,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         Hardware stores, contractors and distributors can{" "}
-        <Link href="/dealers" className="font-semibold text-orange-700 underline">
+        <Link href="/dealers" className="font-semibold text-teal-700 underline">
           apply to be a COVERALL dealer
         </Link>
         .
@@ -114,7 +114,7 @@ export default function FaqPage() {
         </div>
         <p className="mt-10 text-center text-ink-700">
           Still have a question?{" "}
-          <Link href="/contact" className="font-semibold text-orange-700 underline">
+          <Link href="/contact" className="font-semibold text-teal-700 underline">
             Contact us
           </Link>
           .
