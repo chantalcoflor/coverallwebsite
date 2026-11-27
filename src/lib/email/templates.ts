@@ -27,12 +27,12 @@ export function peso(centavos: number): string {
 }
 
 const C = {
-  ink: "#0c1e28",
+  ink: "#1c1c1a",
   orange: "#fd6600",
   orangeText: "#b84a00",
   muted: "#4b6573",
-  line: "#e9dfd3",
-  sand: "#f4ede4",
+  line: "#e6e6e3",
+  sand: "#f4f4f2",
   ivory: "#fbf8f4",
 };
 
@@ -305,8 +305,8 @@ function leadTable(l: LeadForEmail): string {
     ["Reference", l.reference],
     ["Name", l.name],
     ...(l.company ? ([["Company", l.company]] as [string, string][]) : []),
-    ["Email", l.email],
-    ["Phone", l.phone],
+    ["Email", l.email || "— (not given)"],
+    ["Phone", l.phone || "— (not given)"],
     ...l.details,
     ...(l.message ? ([["Message", l.message]] as [string, string][]) : []),
     ...(l.uploadCount

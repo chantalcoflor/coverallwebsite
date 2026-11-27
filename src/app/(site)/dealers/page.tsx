@@ -52,7 +52,7 @@ export default function DealersPage() {
         intro="We partner with hardware stores, contractors and distributors across the Philippines."
         crumbs={[{ label: "Dealers" }]}
       />
-      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {benefits.map(({ icon: Icon, title, body }) => (
             <li key={title} className="rounded-3xl border border-sand-200 bg-white p-6">

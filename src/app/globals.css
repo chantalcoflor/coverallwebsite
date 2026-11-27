@@ -7,19 +7,21 @@
 /*
  * CPPMI design system
  * ───────────────────
- * Orange (logo #FD6600) is the hero color. Its complement is a deep midnight
- * "ink" (blue-teal, close to the logo's #003233) used for dark sections and text.
- * Warm ivory + sand neutrals replace stark white for a premium feel.
+ * Clean white + charcoal, with the logo orange (#FD6600) as the one accent.
+ *   - "ink" is a neutral charcoal scale: text, dark bands, primary buttons.
+ *   - "sand" is a neutral light-grey scale: tinted sections, borders, inputs.
+ *   - Orange is kept for buying actions, highlights and small labels so it stays loud.
  *
  * Contrast rules (WCAG AA):
- *   - Orange is a FILL. Text on orange is ink-950 (≈ 5.9:1), never white (≈ 3:1).
- *   - Orange TEXT on light backgrounds uses orange-700 #B84A00 (≈ 4.9:1 on ivory).
+ *   - Orange is a FILL. Text on orange is ink-950 (≈ 7:1), never white (≈ 3:1).
+ *   - Orange TEXT on light backgrounds uses orange-700 #B84A00 (≈ 5.3:1 on white).
  *   - On ink backgrounds, orange-400/500 text is fine (≈ 6:1+).
  */
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-heading: var(--font-display), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* No serif in the system any more; quotes use the display face. */
+  --font-serif: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Brand scales */
@@ -32,20 +34,20 @@
   --color-orange-700: #b84a00; /* AA text on light */
   --color-amber-400: #ff9933; /* logo light orange */
 
-  --color-ink-50: #f1f5f7;
-  --color-ink-100: #e2eaee;
-  --color-ink-200: #c3d1d8;
-  --color-ink-300: #93a9b4;
-  --color-ink-500: #4b6573;
-  --color-ink-700: #1f4656;
-  --color-ink-800: #143140;
-  --color-ink-900: #0c1e28;
-  --color-ink-950: #07131a;
+  --color-ink-50: #fafaf9;
+  --color-ink-100: #f4f4f2;
+  --color-ink-200: #e2e2df;
+  --color-ink-300: #a6a6a1;
+  --color-ink-500: #5a5a55;
+  --color-ink-700: #3b3b38;
+  --color-ink-800: #292927;
+  --color-ink-900: #1c1c1a;
+  --color-ink-950: #111110;
 
-  --color-ivory: #fbf8f4;
-  --color-sand-100: #f4ede4;
-  --color-sand-200: #e9dfd3;
-  --color-sand-300: #d8cbbb;
+  --color-ivory: #ffffff;
+  --color-sand-100: #f4f4f2;
+  --color-sand-200: #e6e6e3;
+  --color-sand-300: #d4d4d0;
 
   /* shadcn semantic mapping */
   --color-background: var(--background);
@@ -90,42 +92,44 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  --shadow-soft: 0 1px 2px rgb(12 30 40 / 0.04), 0 8px 24px -8px rgb(12 30 40 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(12 30 40 / 0.05), 0 24px 48px -16px rgb(12 30 40 / 0.22);
+  --shadow-soft: 0 1px 2px rgb(20 20 18 / 0.04), 0 8px 24px -8px rgb(20 20 18 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(20 20 18 / 0.05), 0 24px 48px -16px rgb(20 20 18 / 0.22);
 }
 
 :root {
-  --background: #fbf8f4; /* ivory */
-  --foreground: #0c1e28; /* ink-900 */
+  /* Height reserved at the top of each page for the floating nav (see SiteHeader) */
+  --nav-space: 5.25rem;
+  --background: #ffffff; /* ivory */
+  --foreground: #1c1c1a; /* ink-900 */
   --card: #ffffff;
-  --card-foreground: #0c1e28;
+  --card-foreground: #1c1c1a;
   --popover: #ffffff;
-  --popover-foreground: #0c1e28;
+  --popover-foreground: #1c1c1a;
   --primary: #fd6600; /* orange fill */
-  --primary-foreground: #07131a; /* ink text on orange */
-  --secondary: #0c1e28; /* ink fill */
+  --primary-foreground: #111110; /* ink text on orange */
+  --secondary: #1c1c1a; /* ink fill */
   --secondary-foreground: #ffffff;
-  --muted: #f4ede4; /* sand */
-  --muted-foreground: #4b6573; /* ≥ 5:1 on ivory */
+  --muted: #f4f4f2; /* sand */
+  --muted-foreground: #5a5a55; /* ≥ 5:1 on ivory */
   --accent: #fff4ec;
   --accent-foreground: #b84a00;
   --destructive: #c62828;
-  --border: #e9dfd3;
-  --input: #d8cbbb;
+  --border: #e6e6e3;
+  --input: #d4d4d0;
   --ring: #fd6600;
   --success: #1f7a4d;
   --warning: #b45309;
   --chart-1: #fd6600;
-  --chart-2: #0c1e28;
+  --chart-2: #1c1c1a;
   --chart-3: #ff9933;
-  --chart-4: #1f4656;
-  --chart-5: #93a9b4;
+  --chart-4: #3b3b38;
+  --chart-5: #a6a6a1;
   --radius: 0.75rem;
-  --sidebar: #0c1e28;
-  --sidebar-foreground: #e2eaee;
+  --sidebar: #1c1c1a;
+  --sidebar-foreground: #ececea;
   --sidebar-primary: #fd6600;
-  --sidebar-primary-foreground: #07131a;
-  --sidebar-accent: #143140;
+  --sidebar-primary-foreground: #111110;
+  --sidebar-accent: #2c2c2a;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgb(255 255 255 / 0.1);
   --sidebar-ring: #fd6600;
@@ -153,7 +157,7 @@
   }
   ::selection {
     background: #ffe3cf;
-    color: #07131a;
+    color: #111110;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -166,14 +170,26 @@
   }
 }
 
+@media (min-width: 640px) {
+  :root {
+    --nav-space: 6rem;
+  }
+}
+
+/* First section of a page: leave room for the floating nav that overlaps it */
+@utility pt-nav {
+  padding-top: var(--nav-space);
+}
+
 @layer components {
   /* Small uppercase label above headings */
   .eyebrow {
     @apply inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase;
   }
   /* Serif italic accent word inside a sans headline */
+  /* Emphasised word in a headline: same display face, brand color (set per use) */
   .accent-serif {
-    @apply font-serif font-normal tracking-normal italic;
+    @apply font-heading font-extrabold not-italic;
   }
 }
 

@@ -32,7 +32,7 @@ export default function ProjectsPage() {
         crumbs={[{ label: "Projects" }]}
       />
 
-      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:px-8">
+      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:px-8">
         <figure className="overflow-hidden rounded-3xl bg-white shadow-lift">
           <div className="relative aspect-square">
             <Image

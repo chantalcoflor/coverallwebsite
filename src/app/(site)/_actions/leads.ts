@@ -80,7 +80,7 @@ async function guard<S extends z.ZodType>(
 
 async function saveLead(
   kind: LeadKind,
-  base: { name: string; company?: string; email: string; phone: string; message?: string },
+  base: { name: string; company?: string; email?: string; phone?: string; message?: string },
   files: File[],
   detail: (tx: Prisma.TransactionClient, leadId: string) => Promise<unknown>,
 ): Promise<FormResult> {
@@ -103,8 +103,9 @@ async function saveLead(
           type: kind,
           name: base.name,
           company: base.company ?? null,
-          email: base.email.toLowerCase(),
-          phone: base.phone,
+          // Contact messages may carry only one of the two; stored as "" when absent
+          email: base.email?.toLowerCase() ?? "",
+          phone: base.phone ?? "",
           message: base.message ?? null,
           consentAt: new Date(),
           uploads: {

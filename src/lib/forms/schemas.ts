@@ -95,11 +95,27 @@ export const dealerSchema = z.object({
 });
 export type DealerInput = z.input<typeof dealerSchema>;
 
-export const contactSchema = z.object({
-  ...contactFields,
-  subject: optionalText(160),
-  message: text(4000).min(10, "Tell us a little more (at least 10 characters)"),
-});
+/** "Message us": email OR phone is enough — at least one, so the team can reply. */
+export const contactSchema = z
+  .object({
+    name: contactFields.name,
+    company: contactFields.company,
+    email: z
+      .union([z.literal(""), z.email("Enter a valid email address").max(200)])
+      .optional()
+      .transform((v) => (v ? v : undefined)),
+    phone: z
+      .union([z.literal(""), phoneSchema])
+      .optional()
+      .transform((v) => (v ? v : undefined)),
+    consent: contactFields.consent,
+    subject: optionalText(160),
+    message: text(4000).min(10, "Tell us a little more (at least 10 characters)"),
+  })
+  .refine((d) => Boolean(d.email || d.phone), {
+    path: ["email"],
+    message: "Leave your email or mobile number so we can reply",
+  });
 export type ContactInput = z.input<typeof contactSchema>;
 
 export type FormResult =

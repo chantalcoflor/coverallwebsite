@@ -81,7 +81,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/shop/[slug]">, "param
 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <div className="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-[calc(var(--nav-space)+1.5rem)] pb-16 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-8">
           <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-500">
             <li>
@@ -210,7 +210,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/shop/[slug]">, "param
         </ProductConfigurator>
 
         {related.length > 0 && (
-          <section className="mt-24">
+          <section className="mt-16">
             <h2 className="text-2xl font-extrabold text-ink-950">
               More in {product.category.name}
             </h2>
@@ -261,7 +261,7 @@ function Assurance({ icon: Icon, text }: { icon: typeof Truck; text: string }) {
 
 function ProductSkeleton() {
   return (
-    <div className="mx-auto grid max-w-7xl animate-pulse gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
+    <div className="mx-auto grid max-w-7xl animate-pulse gap-10 px-4 pt-[calc(var(--nav-space)+1.5rem)] pb-16 sm:px-6 lg:grid-cols-2 lg:px-8">
       <div className="aspect-square rounded-3xl bg-sand-100" />
       <div className="space-y-4">
         <div className="h-4 w-40 rounded bg-sand-200" />

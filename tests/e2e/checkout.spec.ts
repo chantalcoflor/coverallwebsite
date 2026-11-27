@@ -28,7 +28,11 @@ test("customer can find a paint, choose a color and place a pick-up order", asyn
   const card = page.getByRole("link", { name: "Roofing Paint", exact: true });
   await expect(card).toBeVisible();
   await card.click();
-  await expect(page.getByRole("heading", { level: 1, name: "Roofing Paint" })).toBeVisible();
+  // First hit on a cold `next start` (and a 1-connection local DB pool shared with link
+  // prefetches) can take several seconds — allow for it.
+  await expect(page.getByRole("heading", { level: 1, name: "Roofing Paint" })).toBeVisible({
+    timeout: 20_000,
+  });
 
   // ── a color is required before Add to Basket ──
   const addButton = page.getByRole("button", { name: "Add to Basket" });
@@ -79,7 +83,7 @@ test("customer can find a paint, choose a color and place a pick-up order", asyn
 
 test("key pages render, fit the screen and link together", async ({ page }) => {
   for (const [path, heading] of [
-    ["/", /For your industrial/],
+    ["/", /Industrial paint/],
     ["/paint-systems", /What are you/],
     ["/technical-data-sheets", /Technical/],
     ["/book-inspection", /look at your site/],

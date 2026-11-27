@@ -52,10 +52,7 @@ export default function PrivacyPage() {
       <p>
         You may ask to access, correct or delete your personal data, or object to its processing.
         Email{" "}
-        <a
-          href={`mailto:${site.contact.email}`}
-          className="font-semibold text-orange-700 underline"
-        >
+        <a href={`mailto:${site.contact.email}`} className="font-semibold text-orange-700 underline">
           {site.contact.email}
         </a>{" "}
         or call {site.contact.telephone.display}. You may also contact the National Privacy

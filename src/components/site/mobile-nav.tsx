@@ -32,7 +32,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        className="inline-flex size-10 items-center justify-center rounded-full text-ink-900 hover:bg-sand-100 lg:hidden"
+        className="inline-flex size-10 items-center justify-center rounded-full text-ink-900 hover:bg-ink-900/5 lg:hidden"
         aria-label="Open menu"
       >
         <Menu className="size-5" />

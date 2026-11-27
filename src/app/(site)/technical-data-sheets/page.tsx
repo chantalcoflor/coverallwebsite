@@ -51,7 +51,7 @@ export default async function TechnicalDataSheetsPage() {
                 key={s.file}
                 className="flex gap-4 rounded-2xl border border-sand-200 bg-white p-4 shadow-soft"
               >
-                <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f4ede4_80%)]">
+                <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f4f4f2_80%)]">
                   {image ? (
                     <Image src={image} alt="" fill sizes="96px" className="object-contain p-2" />
                   ) : (

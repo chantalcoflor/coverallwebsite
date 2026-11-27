@@ -91,6 +91,8 @@ interface FieldProps<T extends FieldValues, O extends FieldValues> {
   label: string;
   hint?: string;
   required?: boolean;
+  /** Replaces the "(optional)" label note, e.g. "(or phone)"; false hides it */
+  optionalNote?: string | false;
   className?: string;
 }
 
@@ -109,6 +111,7 @@ function FieldShell({
   label,
   hint,
   required,
+  optionalNote,
   error,
   className,
   children,
@@ -117,6 +120,7 @@ function FieldShell({
   label: string;
   hint?: string;
   required?: boolean;
+  optionalNote?: string | false;
   error?: string;
   className?: string;
   children: React.ReactNode;
@@ -128,7 +132,9 @@ function FieldShell({
         {required ? (
           <span className="text-orange-700"> *</span>
         ) : (
-          <span className="font-normal text-ink-500"> (optional)</span>
+          optionalNote !== false && (
+            <span className="font-normal text-ink-500"> {optionalNote ?? "(optional)"}</span>
+          )
         )}
       </label>
       {children}
@@ -149,6 +155,7 @@ export function TextField<T extends FieldValues, O extends FieldValues>({
   label,
   hint,
   required,
+  optionalNote,
   className,
   ...input
 }: FieldProps<T, O> & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "form">) {
@@ -160,6 +167,7 @@ export function TextField<T extends FieldValues, O extends FieldValues>({
       label={label}
       hint={hint}
       required={required}
+      optionalNote={optionalNote}
       error={error}
       className={className}
     >

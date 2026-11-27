@@ -24,7 +24,7 @@ export default function ContactPage() {
             We&apos;re here to <span className="accent-serif text-orange-700">help</span>
           </>
         }
-        intro="Questions about a product, an order or a project? Message us, call, or chat on Messenger or Viber."
+        intro="Questions about a product, an order or a project? Send us a message below or give us a call — we usually reply within one business day."
         crumbs={[{ label: "Contact" }]}
       />
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-8">

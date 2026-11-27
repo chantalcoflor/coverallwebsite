@@ -13,7 +13,7 @@ interface ProductVisualProps {
   name: string;
   unit: string;
   imageUrl?: string | null;
-  /** Selected color, e.g. "#1F4656". null → brand default / no tint */
+  /** Selected color, e.g. "#3b3b38". null → brand default / no tint */
   tint?: string | null;
   /** Show the custom-color rainbow band (Custom selected, no color picked yet) */
   rainbow?: boolean;
@@ -47,7 +47,7 @@ export function ProductVisual({
     return (
       <div
         className={cn(
-          "relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f4ede4_75%)]",
+          "relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f4f4f2_75%)]",
           className,
         )}
       >
@@ -58,7 +58,7 @@ export function ProductVisual({
             style={{
               background: rainbow
                 ? rainbowBg
-                : `radial-gradient(ellipse at 50% 50%, color-mix(in srgb, ${tint} 60%, #ffffff) 0%, color-mix(in srgb, ${tint} 38%, #fbf8f4) 45%, color-mix(in srgb, ${tint} 14%, #f4ede4) 85%)`,
+                : `radial-gradient(ellipse at 50% 50%, color-mix(in srgb, ${tint} 60%, #ffffff) 0%, color-mix(in srgb, ${tint} 38%, #fbf8f4) 45%, color-mix(in srgb, ${tint} 14%, #f4f4f2) 85%)`,
               opacity: rainbow ? 0.35 : 1,
             }}
           />
@@ -85,7 +85,7 @@ export function ProductVisual({
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f4ede4_70%)]",
+        "relative flex items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f4f4f2_70%)]",
         className,
       )}
     >
@@ -154,7 +154,7 @@ function CanArt({
       <path d="M40 58 h160 v164 a80 18 0 0 1 -160 0 z" fill={`url(#metal-${id})`} />
       <g clipPath={`url(#body-${id})`}>
         {/* ink label */}
-        <rect x="40" y="88" width="160" height="112" fill="#0c1e28" />
+        <rect x="40" y="88" width="160" height="112" fill="#1c1c1a" />
         {/* paint-color band */}
         <rect
           x="40"
@@ -236,9 +236,9 @@ function SackArt({ code, name, tint }: { code: string | null; name: string; tint
     >
       <defs>
         <linearGradient id={`paper-${id}`} x1="0" x2="1">
-          <stop offset="0" stopColor="#d8cbbb" />
-          <stop offset="0.3" stopColor="#f4ede4" />
-          <stop offset="0.7" stopColor="#e9dfd3" />
+          <stop offset="0" stopColor="#d4d4d0" />
+          <stop offset="0.3" stopColor="#f4f4f2" />
+          <stop offset="0.7" stopColor="#e6e6e3" />
           <stop offset="1" stopColor="#c8b9a6" />
         </linearGradient>
       </defs>
@@ -249,7 +249,7 @@ function SackArt({ code, name, tint }: { code: string | null; name: string; tint
         strokeWidth="1.5"
       />
       <path d="M52 30 q68 -12 136 0 l1 14 q-69 -10 -138 0 z" fill="#b9a891" />
-      <rect x="62" y="84" width="116" height="104" rx="6" fill="#0c1e28" />
+      <rect x="62" y="84" width="116" height="104" rx="6" fill="#1c1c1a" />
       <rect x="62" y="170" width="116" height="18" fill={tint ?? DEFAULT_PAINT} />
       <text
         x="120"

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <section className="mx-auto flex max-w-2xl flex-col items-center px-4 py-24 text-center sm:py-32">
+    <section className="mx-auto flex max-w-2xl flex-col items-center px-4 pt-[calc(var(--nav-space)+3rem)] pb-16 text-center sm:pb-20">
       <p className="eyebrow text-orange-700">Error 404</p>
       <h1 className="mt-4 text-4xl font-extrabold text-ink-950 sm:text-5xl">
         This page has <span className="accent-serif text-orange-700">peeled off</span>

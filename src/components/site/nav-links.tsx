@@ -35,12 +35,13 @@ function NavList({ pathname }: { pathname: string }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-full px-3.5 py-2 text-sm font-medium transition-colors xl:px-4",
+              "relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors xl:px-4",
               active
-                ? "bg-sand-100 text-ink-950"
-                : "text-ink-700 hover:bg-sand-100 hover:text-ink-950",
+                ? "bg-orange-500/15 text-ink-950 ring-1 ring-orange-500/25"
+                : "text-ink-700 hover:bg-ink-900/5 hover:text-ink-950",
             )}
           >
+            {active && <span aria-hidden className="size-1.5 rounded-full bg-orange-500" />}
             {item.label}
           </Link>
         );

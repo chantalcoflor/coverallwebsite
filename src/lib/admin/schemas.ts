@@ -106,7 +106,7 @@ export const variantBulkSchema = z
 export const colorUpsertSchema = z
   .object({
     name: z.string().trim().min(2).max(60),
-    hex: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Use a hex color like #1F4656"),
+    hex: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Use a hex color like #3b3b38"),
     isActive: z.boolean().default(true),
     sortOrder: z.number().int().min(0).max(1000).optional(),
   })

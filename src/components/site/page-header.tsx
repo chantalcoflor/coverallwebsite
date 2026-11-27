@@ -31,7 +31,7 @@ export function PageHeader({
   return (
     <section
       className={cn(
-        "relative isolate overflow-hidden border-b",
+        "relative isolate overflow-hidden border-b pt-nav",
         ink ? "border-transparent bg-ink-950 text-white" : "border-sand-200 bg-sand-100/60",
       )}
     >

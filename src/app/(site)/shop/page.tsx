@@ -32,7 +32,7 @@ export default async function ShopPage() {
       {/* Filters read the URL, so they render on the client; the full catalog is the fallback. */}
       <Suspense
         fallback={
-          <div className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 lg:px-8">
             <ProductGrid products={products} />
           </div>
         }

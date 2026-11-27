@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function OrderPage(props: PageProps<"/order/[token]">) {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-4 pt-[calc(var(--nav-space)+1.5rem)] pb-10 sm:px-6 lg:px-8">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-white" />}>
         <OrderDetails params={props.params} searchParams={props.searchParams} />
       </Suspense>

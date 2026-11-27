@@ -82,16 +82,17 @@ export async function onLeadCreated(leadId: string): Promise<void> {
     await enqueueEmail({
       template: `lead.${lead.type.toLowerCase()}.company`,
       to: companyRecipients(),
-      replyTo: lead.email,
+      replyTo: lead.email || null,
       email: leadCompanyEmail(data),
       leadId,
     });
-    await enqueueEmail({
-      template: `lead.${lead.type.toLowerCase()}.customer`,
-      to: lead.email,
-      email: leadAcknowledgementEmail(data),
-      leadId,
-    });
+    if (lead.email)
+      await enqueueEmail({
+        template: `lead.${lead.type.toLowerCase()}.customer`,
+        to: lead.email,
+        email: leadAcknowledgementEmail(data),
+        leadId,
+      });
     scheduleEmailQueueRun();
   } catch (err) {
     console.error("[lead-events] onLeadCreated emails failed", err);

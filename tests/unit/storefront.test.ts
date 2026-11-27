@@ -170,6 +170,19 @@ describe("form schemas", () => {
     ).toBe(false);
   });
 
+  it("contact needs an email or a phone number — either one is enough", () => {
+    const base = { name: "Juan", consent: true, message: "Do you deliver to Batangas?" };
+    expect(contactSchema.safeParse({ ...base, email: "juan@example.com", phone: "" }).success).toBe(
+      true,
+    );
+    expect(contactSchema.safeParse({ ...base, email: "", phone: "0917 123 4567" }).success).toBe(
+      true,
+    );
+    const neither = contactSchema.safeParse({ ...base, email: "", phone: "" });
+    expect(neither.success).toBe(false);
+    expect(neither.error?.issues[0]?.message).toMatch(/email or mobile/);
+  });
+
   it("accepts an inspection with blank optional fields", () => {
     const r = inspectionSchema.safeParse({
       ...contact,

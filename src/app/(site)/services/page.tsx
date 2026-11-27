@@ -108,7 +108,7 @@ export default function ServicesPage() {
         </div>
       </PageHeader>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {services.map(({ icon: Icon, title, body }) => (
             <li key={title} className="rounded-3xl border border-sand-200 bg-white p-7 shadow-soft">
@@ -123,7 +123,7 @@ export default function ServicesPage() {
       </section>
 
       <section className="bg-sand-100/60">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <h2 className="text-3xl font-extrabold text-ink-950">How a project works</h2>
           <ol className="mt-10 grid gap-5 md:grid-cols-4">
             {steps.map(({ icon: Icon, title, body }, i) => (

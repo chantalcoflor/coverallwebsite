@@ -1,5 +1,29 @@
 # Changelog
 
+## Home redesign, new palette and navigation (2026-11-27)
+
+- **New palette: clean white + charcoal, logo orange as the only accent.** The navy "ink"
+  scale is now a neutral charcoal, "sand" a neutral light grey, page background pure white;
+  the teal accent is removed (labels and links use orange-700, AA on white). Emails and the
+  PDF order form use the same neutrals.
+- **Display font:** Bricolage Grotesque for headings (Plus Jakarta Sans for body); serif
+  italics removed.
+- **Floating glass navigation:** a translucent rounded bar with an orange edge highlight that
+  floats over the first section, turns more opaque after scrolling, and keeps search, phone,
+  basket and a "Free inspection" button in reach.
+- **Home page rebuilt, products first:** search + "Shop all products" next to the best
+  sellers with prices; category row; "What are you working on?" project tiles; a charcoal
+  "Hi, we're Coverall" band with the rooftop duct photo cropped so the ducts are the focus
+  and recent client work; "Ordering is simple"; an orange closing call to action. Family-story
+  copy is marked `TODO: client to personalize`.
+- **Tighter section spacing** across the site (sections `py-12 sm:py-16`).
+- **"Message us" replaces "Chat with us":** the floating button opens the contact form
+  (`/contact#message`). The form needs an email **or** a mobile number (at least one) so the
+  team can reply; the customer acknowledgement email is sent only when an email is given.
+- **Tests:** unit test for the email-or-phone rule (131 passing); E2E allows for a slow first
+  product-page load on a cold server (4/4 passing); 21 pages × 2 devices crawl clean, no
+  horizontal overflow.
+
 ## Stage 9 — Polish, analytics and end-to-end test (2026-11-27)
 
 - **Cookie consent + analytics:** GA4 and Meta Pixel load only after "Accept analytics";

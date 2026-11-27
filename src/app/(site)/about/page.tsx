@@ -28,7 +28,7 @@ export default function AboutPage() {
         crumbs={[{ label: "About" }]}
       />
 
-      <section className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
+      <section className="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:px-8">
         <div className="space-y-5 text-lg leading-relaxed text-ink-800 lg:col-span-7">
           {companyProfile.about.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>
@@ -79,7 +79,7 @@ export default function AboutPage() {
       </section>
 
       <section className="bg-sand-100/60">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:px-8">
           <div className="rounded-3xl bg-white p-8 shadow-soft sm:p-10">
             <p className="eyebrow text-orange-700">Mission</p>
             <ul className="mt-6 space-y-4">
@@ -95,14 +95,14 @@ export default function AboutPage() {
           </div>
           <div className="flex flex-col justify-center rounded-3xl bg-ink-900 p-8 text-white sm:p-10">
             <p className="eyebrow text-orange-400">Vision</p>
-            <blockquote className="mt-6 font-serif text-2xl leading-snug italic sm:text-3xl">
+            <blockquote className="mt-6 font-heading text-2xl leading-snug font-semibold sm:text-3xl">
               “{companyProfile.vision}”
             </blockquote>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <h2 className="text-3xl font-extrabold text-ink-950">What we do</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {Object.entries(companyProfile.services).map(([title, items]) => (

@@ -113,7 +113,7 @@ export function ShopBrowser({ products, categories }: ShopBrowserProps) {
   );
 
   return (
-    <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-10 pb-24 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:px-8">
+    <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-8 pb-16 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:px-8">
       <aside className="hidden lg:block">
         <div className="sticky top-28">{sidebar}</div>
       </aside>
