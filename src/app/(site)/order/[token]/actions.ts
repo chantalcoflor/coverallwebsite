@@ -46,8 +46,8 @@ export async function uploadProofAction(
     select: { id: true, orderNumber: true, status: true, paymentMethod: true, paymentStatus: true },
   });
   if (!order) return { ok: false, error: "Order not found." };
-  if (order.paymentMethod !== "BANK_TRANSFER") {
-    return { ok: false, error: "This order isn't paid by bank transfer." };
+  if (order.paymentMethod !== "BANK_TRANSFER" && order.paymentMethod !== "GCASH") {
+    return { ok: false, error: "This order isn't paid by GCash or bank transfer." };
   }
   if (order.paymentStatus === "PAID") return { ok: false, error: "This order is already paid." };
 

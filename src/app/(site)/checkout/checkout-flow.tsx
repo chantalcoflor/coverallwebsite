@@ -1,7 +1,20 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, Check, Loader2, Lock, MapPin, Store, Truck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Banknote,
+  Check,
+  CreditCard,
+  Landmark,
+  Loader2,
+  Lock,
+  MapPin,
+  Smartphone,
+  Store,
+  Truck,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -22,6 +35,7 @@ import {
   computeTotals,
   PAYMENT_LABELS,
   resolveZone,
+  type PaymentMethodName,
   type ZoneRule,
 } from "@/lib/checkout/rules";
 import {
@@ -348,9 +362,16 @@ export function CheckoutFlow({ config }: { config: CheckoutConfig }) {
                     onSelect={() => form.setValue("paymentMethod", m, { shouldValidate: true })}
                     title={PAYMENT_LABELS[m].title}
                     detail={PAYMENT_LABELS[m].detail}
+                    icon={PAYMENT_ICONS[m]}
                   />
                 ))}
               </div>
+              {fulfillment === "PICKUP" && (
+                <p className="rounded-xl bg-sand-100 px-4 py-3 text-sm text-ink-800">
+                  Pick-up orders are paid before collection, by GCash or bank transfer. We&apos;ll
+                  email you when your order is ready.
+                </p>
+              )}
               {form.formState.errors.paymentMethod && (
                 <p className="text-sm font-medium text-destructive">
                   {form.formState.errors.paymentMethod.message}
@@ -584,6 +605,14 @@ function Stepper({ step, onJump }: { step: number; onJump: (i: number) => void }
     </ol>
   );
 }
+
+const PAYMENT_ICONS: Record<PaymentMethodName, typeof Truck> = {
+  GCASH: Smartphone,
+  BANK_TRANSFER: Landmark,
+  COD: Banknote,
+  PAYMONGO: CreditCard,
+  PAY_ON_PICKUP: Store,
+};
 
 function ChoiceCard({
   checked,

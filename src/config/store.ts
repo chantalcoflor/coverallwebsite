@@ -18,6 +18,12 @@ export interface DeliveryZoneConfig {
   provinceCodes: string[];
 }
 
+export interface GcashAccountConfig {
+  accountName: string;
+  /** Mobile number registered to GCash, e.g. "0917 123 4567" */
+  number: string;
+}
+
 export interface BankAccountConfig {
   bank: string;
   accountName: string;
@@ -39,8 +45,8 @@ export const storeConfig = {
     enabled: true,
     label: "Free pick-up at our Naic, Cavite plant",
     address: "CPPMI Bldg 1, Coverall Compound, Brgy. Calubcob, Naic, Cavite 4100",
-    /** Allow "Pay on Pickup" for pick-up orders */
-    payOnPickupAllowed: true,
+    /** Allow "Pay on Pickup" for pick-up orders (off: pick-up orders pay first by GCash/bank) */
+    payOnPickupAllowed: false,
   },
 
   // PSGC codes (2023+ 10-digit scheme). TODO: client to confirm fees.
@@ -98,6 +104,21 @@ export const storeConfig = {
       provinceCodes: [],
     },
   ] satisfies DeliveryZoneConfig[],
+
+  /**
+   * Payment methods offered at checkout (client decision, Nov 2026): GCash Send Money,
+   * bank-to-bank transfer and cash on delivery (delivery zones that allow it). PayMongo
+   * (cards/Maya) and pay-on-pick-up stay in the code but are not offered.
+   */
+  paymentMethods: ["GCASH", "BANK_TRANSFER", "COD"] as const,
+
+  /** GCash Send Money details. TODO: client to provide the real GCash number and name. */
+  gcashAccounts: [
+    {
+      accountName: "TODO: GCash account name",
+      number: "TODO: 09XX XXX XXXX",
+    },
+  ] satisfies GcashAccountConfig[],
 
   /** Shown on checkout + bank-transfer emails. TODO: client to provide real details. */
   bankAccounts: [

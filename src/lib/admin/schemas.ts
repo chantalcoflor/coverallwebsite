@@ -17,6 +17,15 @@ export const SETTING_SCHEMAS = {
     )
     .min(1)
     .max(5),
+  gcashAccounts: z
+    .array(
+      z.object({
+        accountName: z.string().trim().min(2).max(120),
+        number: z.string().trim().min(10).max(20),
+      }),
+    )
+    .min(1)
+    .max(3),
   minimumOrderCentavos: centavos,
   pickup: z.object({
     enabled: z.boolean(),

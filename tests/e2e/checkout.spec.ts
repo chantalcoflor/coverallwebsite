@@ -11,7 +11,7 @@ async function expectNoHorizontalOverflow(page: Page, path: string) {
 
 /**
  * End-to-end purchase: shop search → product (color required) → basket → 4-step checkout
- * (pick-up, pay on pick-up) → order confirmation.
+ * (pick-up, GCash) → order confirmation with GCash instructions.
  *
  * Creates a real order (customer e2e.test@example.com) — run it against a development or
  * staging database, never production.
@@ -60,7 +60,7 @@ test("customer can find a paint, choose a color and place a pick-up order", asyn
   await page.getByRole("button", { name: "Continue" }).click();
 
   // ── step 3: payment ──
-  await page.getByRole("radio", { name: /Pay on pick-up/ }).click();
+  await page.getByRole("radio", { name: /GCash/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
   // ── step 4: review + place order ──
@@ -73,7 +73,7 @@ test("customer can find a paint, choose a color and place a pick-up order", asyn
   await page.waitForURL(/\/order\/[A-Za-z0-9_-]{20,}/, { timeout: 60_000 });
   await expect(page.getByRole("heading", { name: /Thank you, E2E!/ })).toBeVisible();
   await expect(page.getByText(/CPPMI-\d{8}-\d{4}/).first()).toBeVisible();
-  await expect(page.getByText("Next step: pay on pick-up")).toBeVisible();
+  await expect(page.getByText("Next step: pay by GCash")).toBeVisible();
   await expect(page.getByRole("link", { name: /Download order form/ })).toBeVisible();
 
   // basket cleared after ordering

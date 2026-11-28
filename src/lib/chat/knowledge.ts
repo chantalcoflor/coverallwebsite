@@ -146,7 +146,7 @@ async function buildEntries(): Promise<KnowledgeEntry[]> {
       id: "pickup",
       keywords: ["pick up", "pickup", "pick-up", "collect", "plant", "visit", "kunin"],
       text: settings.pickup.enabled
-        ? `Pick-up is free at our plant: ${settings.pickup.address}. Choose "Free pick-up" at checkout${settings.pickup.payOnPickupAllowed ? " — you can also pay when you collect" : ""}. We email you when your order is ready.`
+        ? `Pick-up is free at our plant: ${settings.pickup.address}. Choose "Free pick-up" at checkout — pick-up orders are paid first by GCash or bank transfer. We email you when your order is ready.`
         : "Pick-up is not available at the moment.",
     },
     {
@@ -155,7 +155,6 @@ async function buildEntries(): Promise<KnowledgeEntry[]> {
         "pay",
         "payment",
         "gcash",
-        "maya",
         "card",
         "credit card",
         "bank",
@@ -167,7 +166,7 @@ async function buildEntries(): Promise<KnowledgeEntry[]> {
         "qr",
         "installment",
       ],
-      text: `You can pay online by card, GCash, Maya, QR Ph or online banking (PayMongo), by bank transfer / deposit (upload your proof of payment on your order page)${codAreas ? `, cash on delivery in ${codAreas}` : ""}${settings.pickup.payOnPickupAllowed ? ", or pay on pick-up at our plant" : ""}. Our bank details are shown at checkout and in your order email.`,
+      text: `You can pay by GCash (Send Money to our GCash number, then upload the screenshot on your order page), by bank-to-bank transfer or deposit (upload your proof of payment on your order page)${codAreas ? `, or cash on delivery in ${codAreas}` : ""}. Pick-up orders are paid before collection by GCash or bank transfer. Our GCash and bank details are shown on your order page and in your order email.`,
     },
     {
       id: "vat",

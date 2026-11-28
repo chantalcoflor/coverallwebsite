@@ -39,12 +39,12 @@ export async function onOrderCreated(orderId: string): Promise<void> {
   await safely("onOrderCreated", async () => {
     const order = await loadOrderForEmail(orderId);
     if (!order) return;
-    const { bankAccounts } = await getStoreSettings();
+    const { bankAccounts, gcashAccounts } = await getStoreSettings();
     const pdf = [{ kind: "order-pdf" as const, orderId }];
     await enqueueEmail({
       template: "order.confirmed.customer",
       to: order.email,
-      email: orderConfirmationEmail(order, bankAccounts),
+      email: orderConfirmationEmail(order, bankAccounts, gcashAccounts),
       attachments: pdf,
       orderId,
     });

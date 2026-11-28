@@ -28,8 +28,8 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        We do not see or store your card, GCash or Maya details. Online payments are processed by
-        PayMongo.
+        We never ask for your GCash PIN, bank password or card details. For GCash and bank transfers
+        we keep only the payment screenshot or proof you upload, to confirm your payment.
       </p>
       <h2>Why we use it</h2>
       <ul>
@@ -39,9 +39,9 @@ export default function PrivacyPage() {
       </ul>
       <h2>Who we share it with</h2>
       <p>
-        Only with service providers that help us run the business: payment processing (PayMongo),
-        couriers, email delivery, website hosting and our customer-management system. We do not sell
-        personal data.
+        Only with service providers that help us run the business: banks and GCash (to confirm
+        payments), couriers, email delivery, website hosting and our customer-management system. We
+        do not sell personal data.
       </p>
       <h2>How long we keep it</h2>
       <p>

@@ -72,7 +72,7 @@ export interface OrderForEmail {
   email: string;
   phone: string;
   fulfillment: "DELIVERY" | "PICKUP";
-  paymentMethod: "PAYMONGO" | "BANK_TRANSFER" | "COD" | "PAY_ON_PICKUP";
+  paymentMethod: "PAYMONGO" | "GCASH" | "BANK_TRANSFER" | "COD" | "PAY_ON_PICKUP";
   addressLine: string | null;
   /** Delivery extras, shown to the company so the team can schedule the trip */
   landmark?: string | null;
@@ -108,9 +108,15 @@ export interface BankAccount {
   branch?: string;
 }
 
+export interface GcashAccount {
+  accountName: string;
+  number: string;
+}
+
 const PAYMENT_NAMES: Record<OrderForEmail["paymentMethod"], string> = {
   PAYMONGO: "Online payment (PayMongo)",
-  BANK_TRANSFER: "Bank transfer / deposit",
+  GCASH: "GCash",
+  BANK_TRANSFER: "Bank-to-bank transfer",
   COD: "Cash on delivery",
   PAY_ON_PICKUP: "Pay on pick-up",
 };
@@ -166,8 +172,30 @@ ${o.customerNotes ? `<br><strong>Notes:</strong> ${esc(o.customerNotes)}` : ""}
 </td></tr></table>`;
 }
 
-function paymentNext(o: OrderForEmail, bankAccounts: BankAccount[]): string {
+function paymentNext(
+  o: OrderForEmail,
+  bankAccounts: BankAccount[],
+  gcashAccounts: GcashAccount[],
+): string {
+  const extraFee =
+    o.deliveryFeeCentavos === null && o.fulfillment === "DELIVERY"
+      ? " (plus the delivery fee we'll confirm)"
+      : "";
   switch (o.paymentMethod) {
+    case "GCASH":
+      return (
+        p(
+          `Open GCash &rarr; <strong>Send Money</strong> and send <strong>${peso(o.totalCentavos)}</strong>${extraFee} to the number below. Put your order number <strong>${esc(o.orderNumber)}</strong> in the message:`,
+        ) +
+        gcashAccounts
+          .map(
+            (g) =>
+              `<p style="margin:0 0 10px;padding:12px 14px;border:1px solid ${C.line};border-radius:10px;font-size:14px;line-height:1.5;"><span style="color:${C.muted};font-size:12px;">GCASH</span><br><strong style="font-family:Consolas,monospace;font-size:17px;">${esc(g.number)}</strong><br>${esc(g.accountName)}</p>`,
+          )
+          .join("") +
+        p("Then upload the screenshot of the GCash confirmation on your order page:") +
+        button(orderUrl(o), "Upload GCash screenshot")
+      );
     case "BANK_TRANSFER":
       return (
         p(
@@ -201,6 +229,7 @@ function paymentNext(o: OrderForEmail, bankAccounts: BankAccount[]): string {
 export function orderConfirmationEmail(
   o: OrderForEmail,
   bankAccounts: BankAccount[],
+  gcashAccounts: GcashAccount[] = [],
 ): RenderedEmail {
   const first = o.customerName.split(" ")[0] ?? o.customerName;
   const body =
@@ -209,7 +238,7 @@ export function orderConfirmationEmail(
     ) +
     itemsTable(o) +
     detailsBlock(o) +
-    paymentNext(o, bankAccounts) +
+    paymentNext(o, bankAccounts, gcashAccounts) +
     p(
       `Custom colors are confirmed by our team before production. You can check your order anytime at <a href="${esc(orderUrl(o))}" style="color:${C.orangeText};">your order page</a>.`,
     );
@@ -278,7 +307,7 @@ export function paymentReceivedEmail(
 export function proofUploadedCompanyEmail(o: OrderForEmail): RenderedEmail {
   const body =
     p(
-      `The customer uploaded a proof of payment for order <strong>${esc(o.orderNumber)}</strong> (${peso(o.totalCentavos)}). Please verify it against the bank account and update the order.`,
+      `The customer uploaded a proof of payment for order <strong>${esc(o.orderNumber)}</strong> (${peso(o.totalCentavos)}). Please verify it in the GCash or bank account and update the order.`,
     ) + detailsBlock(o);
   return {
     subject: `[Website Order] Proof of payment to verify — ${o.orderNumber} · ${o.customerName} · ${peso(o.totalCentavos)}`,

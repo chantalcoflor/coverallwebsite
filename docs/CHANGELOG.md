@@ -1,5 +1,20 @@
 # Changelog
 
+## Payment methods: GCash, bank-to-bank transfer, cash on delivery (2026-11-28)
+
+- Checkout now offers exactly **GCash**, **Bank-to-bank transfer** and **Cash on delivery**
+  (client decision). COD only for delivery zones that allow it (Cavite, Metro Manila); pick-up
+  orders pay first by GCash or bank transfer ("Pay on pick-up" off).
+- **GCash = Send Money + screenshot:** new `GCASH` payment method (migration
+  `20261128090000_gcash_payment`) and `gcashAccounts` setting (placeholder number until the
+  client provides it; editable via `/api/v1/settings/gcashAccounts`). The order page, confirmation
+  email and PDF order form show the GCash number, amount and order number; the customer uploads
+  the screenshot like a bank-transfer proof, and the team verifies it.
+- PayMongo (cards/Maya/QR Ph) stays in the code, switched off (`storeConfig.paymentMethods`).
+- Updated wording: home page (payment list, trust bar), FAQ, privacy policy, terms, chatbot,
+  checkout icons and a pick-up note. Tests updated (checkout rules, PayMongo kept switchable,
+  email subjects, E2E now pays by GCash).
+
 ## Home hero: AHU room before / after (2026-11-28)
 
 - The rooftop-duct photo in the home hero is replaced by a **before/after slider** of the AHU

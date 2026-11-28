@@ -37,8 +37,10 @@ reach CPPMI by email and reach the CRM/HRIS through a signed webhook and the `/a
 - **Basket and guest checkout** — 4 steps (details, delivery or free plant pick-up, payment,
   review). Philippine address picker (Region → Province → City → Barangay), delivery fee by
   zone, VAT-inclusive totals.
-- **Payment** — online via PayMongo (GCash, Maya, cards, QR Ph, online banking), bank transfer
-  with proof-of-payment upload, cash on delivery (Cavite, Metro Manila), pay on pick-up.
+- **Payment** — **GCash** (Send Money to CPPMI's number, then upload the screenshot),
+  **bank-to-bank transfer** (upload the proof) and **cash on delivery** (Cavite, Metro Manila).
+  Pick-up orders pay first by GCash or bank transfer. Card/Maya checkout via PayMongo is built
+  in but switched off.
 - **Order page** — status, payment instructions, proof upload and a downloadable **PDF order
   form**; confirmation and updates by email.
 - **Forms** — free **site inspection** booking (with photos), **quotation** request (multiple
@@ -213,9 +215,24 @@ npm run db:seed
   region match; a zone with no fee (Visayas / Mindanao) is quoted after the order.
 - **Order numbers** `CPPMI-YYYYMMDD-NNNN`; the order page uses an unguessable 32-character token.
 
-## Payments (PayMongo)
+## Payments
 
-PayMongo **Checkout Sessions**; the order is marked paid **only by the signed webhook**.
+Checkout offers **GCash**, **bank-to-bank transfer** and **cash on delivery**
+(`storeConfig.paymentMethods`, `OFFERED_PAYMENT_METHODS` in `src/lib/checkout/rules.ts`).
+
+- **GCash / bank transfer:** the order page, confirmation email and PDF show the GCash number
+  (`gcashAccounts` setting) or bank accounts (`bankAccounts`), the amount and the order number to
+  use as the reference. The customer uploads the screenshot / proof (image or PDF ≤ 5 MB, stored
+  privately); the order shows "Proof received — verifying" and the team gets
+  "[Website Order] Proof of payment to verify". The team (or CRM) then marks it paid.
+- **Cash on delivery:** delivery zones with COD allowed and a fixed fee (Cavite, Metro Manila).
+- **Pick-up:** paid first by GCash or bank transfer (`pickup.payOnPickupAllowed` is off).
+- Both GCash and bank details are editable through `PUT /api/v1/settings/{gcashAccounts|bankAccounts}`.
+
+### PayMongo (built in, switched off)
+
+To offer card/Maya/QR Ph checkout later, add `"PAYMONGO"` to `storeConfig.paymentMethods` and set
+the keys below. PayMongo **Checkout Sessions**; the order is marked paid **only by the signed webhook**.
 
 1. Copy the secret and public keys into `PAYMONGO_SECRET_KEY` / `PAYMONGO_PUBLIC_KEY`
    (`sk_test_…` = test mode, `sk_live_…` = live).
@@ -224,9 +241,7 @@ PayMongo **Checkout Sessions**; the order is marked paid **only by the signed we
 3. "Pay online" appears only when both are set.
 
 The webhook verifies the HMAC signature (5-minute window), records each event once, and marks
-an order paid only when the amount equals the total (otherwise "verifying"). **Bank transfer:**
-the order page shows the bank details and accepts a proof of payment (image/PDF ≤ 5 MB, stored
-privately).
+an order paid only when the amount equals the total (otherwise "verifying").
 
 ## Emails and the PDF order form
 
@@ -300,11 +315,12 @@ A full-site browser check (167 pages, 30 click-through flows on desktop and phon
 
 Search the code for `TODO` for the full list.
 
+- [ ] **GCash number and account name** (`PUT /api/v1/settings/gcashAccounts`, or
+      `src/config/store.ts` before seeding). Placeholders now.
 - [ ] **Bank accounts** — real details (`PUT /api/v1/settings/bankAccounts`). Placeholders now.
 - [ ] **Email sending** — Gmail App Password in the hosting settings; place a test order.
 - [ ] **Delivery fees** — confirm Cavite ₱500, Metro Manila ₱1,500, Rest of Luzon ₱3,000,
       Visayas/Mindanao quoted.
-- [ ] **PayMongo** live keys + webhook secret; test one real payment.
 - [ ] **Agent Program** — commission terms and perks (placeholders on the home page and `/agents`).
 - [ ] **Data sheets** — RP100 "To Recoat 45 hours" (likely 4–5 hours; left out of the assistant);
       code mismatches 200LV/C-120LV, 220E/C-383, IF/C-808IE, CRB 10HB/C-CR10; coverage rates for

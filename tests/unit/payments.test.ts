@@ -163,7 +163,8 @@ describe("buildCheckoutLines", () => {
   });
 });
 
-describe("online payment availability", () => {
+describe("online payment availability (when PayMongo is switched on)", () => {
+  const WITH_PAYMONGO = ["PAYMONGO", "GCASH", "BANK_TRANSFER", "COD"] as const;
   const zone = (fee: number | null) => ({
     code: "z",
     name: "Z",
@@ -179,6 +180,7 @@ describe("online payment availability", () => {
         zone: zone(null),
         paymongoEnabled: true,
         payOnPickupAllowed: true,
+        offered: WITH_PAYMONGO,
       }),
     ).not.toContain("PAYMONGO");
     expect(
@@ -187,6 +189,7 @@ describe("online payment availability", () => {
         zone: zone(50_000),
         paymongoEnabled: true,
         payOnPickupAllowed: true,
+        offered: WITH_PAYMONGO,
       }),
     ).toContain("PAYMONGO");
     expect(
@@ -195,6 +198,7 @@ describe("online payment availability", () => {
         zone: null,
         paymongoEnabled: true,
         payOnPickupAllowed: true,
+        offered: WITH_PAYMONGO,
       }),
     ).toContain("PAYMONGO");
   });

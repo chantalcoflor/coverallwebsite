@@ -72,7 +72,7 @@ describe("computeTotals", () => {
 describe("allowedPaymentMethods", () => {
   const cavite = zones.find((z) => z.code === "cavite")!;
   const visMin = zones.find((z) => z.code === "vis-min")!;
-  it("offers COD only for delivery zones that allow it and have a fixed fee", () => {
+  it("offers GCash, bank transfer and COD (COD only where the zone allows it, fee fixed)", () => {
     expect(
       allowedPaymentMethods({
         fulfillment: "DELIVERY",
@@ -80,7 +80,7 @@ describe("allowedPaymentMethods", () => {
         paymongoEnabled: true,
         payOnPickupAllowed: true,
       }),
-    ).toEqual(["PAYMONGO", "BANK_TRANSFER", "COD"]);
+    ).toEqual(["GCASH", "BANK_TRANSFER", "COD"]);
     expect(
       allowedPaymentMethods({
         fulfillment: "DELIVERY",
@@ -88,9 +88,9 @@ describe("allowedPaymentMethods", () => {
         paymongoEnabled: false,
         payOnPickupAllowed: true,
       }),
-    ).toEqual(["BANK_TRANSFER"]);
+    ).toEqual(["GCASH", "BANK_TRANSFER"]);
   });
-  it("offers pay-on-pickup only for pick-up", () => {
+  it("pick-up orders pay first: GCash or bank transfer only", () => {
     expect(
       allowedPaymentMethods({
         fulfillment: "PICKUP",
@@ -98,7 +98,19 @@ describe("allowedPaymentMethods", () => {
         paymongoEnabled: false,
         payOnPickupAllowed: true,
       }),
-    ).toEqual(["BANK_TRANSFER", "PAY_ON_PICKUP"]);
+    ).toEqual(["GCASH", "BANK_TRANSFER"]);
+  });
+  it("PayMongo and pay-on-pickup can still be switched back on via `offered`", () => {
+    const all = ["PAYMONGO", "GCASH", "BANK_TRANSFER", "COD", "PAY_ON_PICKUP"] as const;
+    expect(
+      allowedPaymentMethods({
+        fulfillment: "PICKUP",
+        zone: null,
+        paymongoEnabled: true,
+        payOnPickupAllowed: true,
+        offered: all,
+      }),
+    ).toEqual(["PAYMONGO", "GCASH", "BANK_TRANSFER", "PAY_ON_PICKUP"]);
   });
 });
 

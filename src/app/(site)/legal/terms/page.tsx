@@ -34,8 +34,8 @@ export default function TermsPage() {
       </p>
       <h2>Order confirmation</h2>
       <p>
-        You receive an order number and email after checkout. Orders paid by bank transfer are
-        processed once payment is verified. We may cancel an order and refund any payment if a
+        You receive an order number and email after checkout. Orders paid by GCash or bank transfer
+        are processed once payment is verified. We may cancel an order and refund any payment if a
         product cannot be supplied.
       </p>
       <h2>Product use</h2>

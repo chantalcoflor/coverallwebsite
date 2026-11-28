@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { storeConfig, type BankAccountConfig } from "@/config/store";
+import { storeConfig, type BankAccountConfig, type GcashAccountConfig } from "@/config/store";
 import type { ZoneRule } from "@/lib/checkout/rules";
 import { db } from "@/lib/db";
 
@@ -15,6 +15,7 @@ export interface StoreSettings {
   minimumOrderCentavos: number;
   pickup: { enabled: boolean; label: string; address: string; payOnPickupAllowed: boolean };
   bankAccounts: BankAccountConfig[];
+  gcashAccounts: GcashAccountConfig[];
   announcement: { enabled: boolean; text: string; href: string };
 }
 
@@ -25,7 +26,16 @@ export async function getStoreSettings(): Promise<StoreSettings> {
 
   const rows = await db.setting.findMany({
     where: {
-      key: { in: ["vat", "minimumOrderCentavos", "pickup", "bankAccounts", "announcement"] },
+      key: {
+        in: [
+          "vat",
+          "minimumOrderCentavos",
+          "pickup",
+          "bankAccounts",
+          "gcashAccounts",
+          "announcement",
+        ],
+      },
     },
   });
   const get = <T>(key: string, fallback: T): T =>
@@ -36,6 +46,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     minimumOrderCentavos: get("minimumOrderCentavos", storeConfig.minimumOrderCentavos),
     pickup: get("pickup", storeConfig.pickup),
     bankAccounts: get("bankAccounts", [...storeConfig.bankAccounts]),
+    gcashAccounts: get("gcashAccounts", [...storeConfig.gcashAccounts]),
     announcement: get("announcement", storeConfig.announcement),
   };
 }

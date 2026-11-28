@@ -100,7 +100,8 @@ const s = StyleSheet.create({
 
 const PAYMENT: Record<string, string> = {
   PAYMONGO: "Online payment (PayMongo)",
-  BANK_TRANSFER: "Bank transfer / deposit",
+  GCASH: "GCash",
+  BANK_TRANSFER: "Bank-to-bank transfer",
   COD: "Cash on delivery",
   PAY_ON_PICKUP: "Pay on pick-up",
 };
@@ -259,6 +260,17 @@ export async function renderOrderPdf(
             <Text>{php(o.totalCentavos)}</Text>
           </View>
         </View>
+
+        {o.paymentMethod === "GCASH" && o.paymentStatus !== "PAID" ? (
+          <View style={s.note}>
+            <Text style={s.label}>GCASH — Send Money; put {o.orderNumber} in the message</Text>
+            {settings.gcashAccounts.map((g) => (
+              <Text key={g.number}>
+                {g.number} · {g.accountName}
+              </Text>
+            ))}
+          </View>
+        ) : null}
 
         {o.paymentMethod === "BANK_TRANSFER" && o.paymentStatus !== "PAID" ? (
           <View style={s.note}>

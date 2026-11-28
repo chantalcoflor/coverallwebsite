@@ -179,6 +179,7 @@ async function seedStore(): Promise<void> {
     minimumOrderCentavos: storeConfig.minimumOrderCentavos,
     pickup: storeConfig.pickup,
     bankAccounts: storeConfig.bankAccounts,
+    gcashAccounts: storeConfig.gcashAccounts,
     announcement: storeConfig.announcement,
     emailRecipients: (process.env.EMAIL_COMPANY_RECIPIENTS ?? "coverall.incorporated@gmail.com")
       .split(",")

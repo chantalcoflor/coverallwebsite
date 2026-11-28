@@ -155,7 +155,7 @@ describe("email templates", () => {
       }),
     ).toBe("[Website Inquiry] MSG-1 — Maria Santos · Bulk order");
     expect(newOrderCompanyEmail(order).subject).toMatch(
-      /^\[Website Order\] CPPMI-20261127-0001 — .* · ₱1,250.00 · Bank transfer/,
+      /^\[Website Order\] CPPMI-20261127-0001 — .* · ₱1,250.00 · Bank-to-bank transfer/,
     );
     expect(
       leadAcknowledgementEmail({

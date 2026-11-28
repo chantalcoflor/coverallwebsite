@@ -31,7 +31,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "How can I pay?",
-    a: "Online by card, GCash or Maya through PayMongo, by bank transfer, cash on delivery in selected areas, or pay on pick-up.",
+    a: "By GCash (send to our GCash number, then upload the screenshot on your order page), by bank-to-bank transfer or deposit (upload your proof of payment on your order page), or cash on delivery in Cavite and Metro Manila. Pick-up orders are paid before collection by GCash or bank transfer.",
   },
   {
     q: "Are prices VAT inclusive?",

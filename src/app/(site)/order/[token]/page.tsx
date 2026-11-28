@@ -12,7 +12,6 @@ import {
   PAYMENT_STATUS_LABELS,
   type PublicOrder,
 } from "@/lib/orders/queries";
-import { PAYMENT_LABELS } from "@/lib/checkout/rules";
 import { getStoreSettings } from "@/lib/settings";
 
 import { PurchaseTracker } from "@/components/site/tracking";
@@ -84,6 +83,7 @@ async function OrderDetails({
         <PaymentInstructions
           order={order}
           bankAccounts={settings.bankAccounts}
+          gcashAccounts={settings.gcashAccounts}
           pickupAddress={settings.pickup.address}
         />
       )}
@@ -216,31 +216,72 @@ async function OrderDetails({
   );
 }
 
+const NEXT_STEP: Record<PublicOrder["paymentMethod"], string> = {
+  GCASH: "pay by GCash",
+  BANK_TRANSFER: "pay by bank transfer",
+  COD: "cash on delivery",
+  PAY_ON_PICKUP: "pay on pick-up",
+  PAYMONGO: "pay online",
+};
+
 function PaymentInstructions({
   order,
   bankAccounts,
+  gcashAccounts,
   pickupAddress,
 }: {
   order: PublicOrder;
   bankAccounts: { bank: string; accountName: string; accountNumber: string; branch?: string }[];
+  gcashAccounts: { accountName: string; number: string }[];
   pickupAddress: string;
 }) {
-  const label = PAYMENT_LABELS[order.paymentMethod];
+  const proofBlock =
+    order.paymentStatus === "AWAITING_VERIFICATION" ? (
+      <p className="rounded-xl bg-white px-4 py-3 font-medium text-ink-950 ring-1 ring-orange-200">
+        We received your proof of payment and are verifying it. We&apos;ll email you once it&apos;s
+        confirmed.
+      </p>
+    ) : (
+      <ProofUpload token={order.publicToken} />
+    );
   return (
     <section className="rounded-3xl border-2 border-orange-300 bg-orange-50 p-6 sm:p-8">
       <h2 className="flex items-center gap-2 text-lg font-bold text-ink-950">
         <Banknote className="size-5 text-orange-700" aria-hidden />
-        Next step: {label.title.toLowerCase()}
+        Next step: {NEXT_STEP[order.paymentMethod]}
       </h2>
-      {order.paymentMethod === "BANK_TRANSFER" && (
+      {order.paymentMethod === "GCASH" && (
         <div className="mt-4 space-y-4 text-sm text-ink-800">
           <p>
-            Please transfer{" "}
+            Open GCash → <strong className="text-ink-950">Send Money</strong> and send{" "}
             <strong className="text-ink-950">{formatPHP(order.totalCentavos)}</strong>
             {order.deliveryFeeCentavos === null &&
               " (plus the delivery fee we'll confirm by email)"}{" "}
-            to one of these accounts, using your order number{" "}
-            <strong className="font-mono">{order.orderNumber}</strong> as the reference:
+            to the number below. Put your order number{" "}
+            <strong className="font-mono">{order.orderNumber}</strong> in the message, then upload
+            the screenshot of the confirmation here.
+          </p>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {gcashAccounts.map((g) => (
+              <li key={g.number} className="rounded-2xl bg-white p-4 ring-1 ring-orange-200">
+                <p className="text-xs font-semibold tracking-wide text-ink-800 uppercase">GCash</p>
+                <p className="font-mono text-lg font-bold text-ink-950">{g.number}</p>
+                <p>{g.accountName}</p>
+              </li>
+            ))}
+          </ul>
+          {proofBlock}
+        </div>
+      )}
+      {order.paymentMethod === "BANK_TRANSFER" && (
+        <div className="mt-4 space-y-4 text-sm text-ink-800">
+          <p>
+            Transfer <strong className="text-ink-950">{formatPHP(order.totalCentavos)}</strong>
+            {order.deliveryFeeCentavos === null &&
+              " (plus the delivery fee we'll confirm by email)"}{" "}
+            from your bank to one of these accounts (bank-to-bank transfer or deposit), using your
+            order number <strong className="font-mono">{order.orderNumber}</strong> as the
+            reference:
           </p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {bankAccounts.map((b) => (
@@ -252,14 +293,7 @@ function PaymentInstructions({
               </li>
             ))}
           </ul>
-          {order.paymentStatus === "AWAITING_VERIFICATION" ? (
-            <p className="rounded-xl bg-white px-4 py-3 font-medium text-ink-950 ring-1 ring-orange-200">
-              We received your proof of payment and are verifying it. We&apos;ll email you once
-              it&apos;s confirmed.
-            </p>
-          ) : (
-            <ProofUpload token={order.publicToken} />
-          )}
+          {proofBlock}
         </div>
       )}
       {order.paymentMethod === "COD" && (

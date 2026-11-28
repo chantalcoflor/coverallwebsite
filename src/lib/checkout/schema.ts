@@ -69,7 +69,7 @@ export const checkoutSchema = customerStepSchema
   .extend({
     fulfillment: z.enum(["DELIVERY", "PICKUP"]),
     address: addressSchema.optional(),
-    paymentMethod: z.enum(["PAYMONGO", "BANK_TRANSFER", "COD", "PAY_ON_PICKUP"], {
+    paymentMethod: z.enum(["PAYMONGO", "GCASH", "BANK_TRANSFER", "COD", "PAY_ON_PICKUP"], {
       error: "Choose a payment method",
     }),
     customerNotes: optionalText(1000),

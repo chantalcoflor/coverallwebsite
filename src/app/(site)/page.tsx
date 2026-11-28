@@ -112,14 +112,7 @@ const recentWork = [
   { client: "Westlake Medical Center", work: "Wall waterproofing and crack repair" },
 ];
 
-const paymentMethods = [
-  "GCash",
-  "Maya",
-  "QR Ph",
-  "Visa / Mastercard",
-  "Bank transfer",
-  "Cash on delivery",
-];
+const paymentMethods = ["GCash", "Bank-to-bank transfer", "Cash on delivery"];
 
 export default function HomePage() {
   return (
@@ -252,7 +245,7 @@ export default function HomePage() {
             title="Factory-direct prices"
             note="No middlemen — VAT included"
           />
-          <TrustItem icon={CreditCard} title="Pay your way" note="GCash, Maya, card, bank, COD" />
+          <TrustItem icon={CreditCard} title="Pay your way" note="GCash, bank transfer or COD" />
           <TrustItem icon={Truck} title="Delivered nationwide" note="Or free pick-up in Naic" />
           <TrustItem
             icon={Phone}

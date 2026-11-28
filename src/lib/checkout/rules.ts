@@ -3,7 +3,14 @@
  * the only place totals are trusted).
  */
 
-export type PaymentMethodName = "PAYMONGO" | "BANK_TRANSFER" | "COD" | "PAY_ON_PICKUP";
+export type PaymentMethodName = "PAYMONGO" | "GCASH" | "BANK_TRANSFER" | "COD" | "PAY_ON_PICKUP";
+
+/** Offered at checkout (src/config/store.ts): GCash, bank-to-bank transfer, cash on delivery. */
+export const OFFERED_PAYMENT_METHODS: readonly PaymentMethodName[] = [
+  "GCASH",
+  "BANK_TRANSFER",
+  "COD",
+];
 export type FulfillmentName = "DELIVERY" | "PICKUP";
 
 export interface ZoneRule {
@@ -79,16 +86,26 @@ export function allowedPaymentMethods(opts: {
   zone: ZoneRule | null;
   paymongoEnabled: boolean;
   payOnPickupAllowed: boolean;
+  /** Methods the store offers at all (default: GCash, bank transfer, COD) */
+  offered?: readonly PaymentMethodName[];
 }): PaymentMethodName[] {
+  const offered = new Set(opts.offered ?? OFFERED_PAYMENT_METHODS);
   const out: PaymentMethodName[] = [];
   // Online payment needs a known total: not for delivery zones whose fee is quoted later.
   const feeUnknown = opts.fulfillment === "DELIVERY" && opts.zone?.feeCentavos === null;
-  if (opts.paymongoEnabled && !feeUnknown) out.push("PAYMONGO");
-  out.push("BANK_TRANSFER");
-  if (opts.fulfillment === "DELIVERY" && opts.zone?.codAllowed && opts.zone.feeCentavos !== null) {
+  if (offered.has("PAYMONGO") && opts.paymongoEnabled && !feeUnknown) out.push("PAYMONGO");
+  if (offered.has("GCASH")) out.push("GCASH");
+  if (offered.has("BANK_TRANSFER")) out.push("BANK_TRANSFER");
+  if (
+    offered.has("COD") &&
+    opts.fulfillment === "DELIVERY" &&
+    opts.zone?.codAllowed &&
+    opts.zone.feeCentavos !== null
+  ) {
     out.push("COD");
   }
-  if (opts.fulfillment === "PICKUP" && opts.payOnPickupAllowed) out.push("PAY_ON_PICKUP");
+  if (offered.has("PAY_ON_PICKUP") && opts.fulfillment === "PICKUP" && opts.payOnPickupAllowed)
+    out.push("PAY_ON_PICKUP");
   return out;
 }
 
@@ -97,9 +114,13 @@ export const PAYMENT_LABELS: Record<PaymentMethodName, { title: string; detail: 
     title: "Pay online",
     detail: "GCash, Maya, cards, QR Ph and online banking via PayMongo",
   },
+  GCASH: {
+    title: "GCash",
+    detail: "Send to our GCash number, then upload the screenshot on your order page",
+  },
   BANK_TRANSFER: {
-    title: "Bank transfer / deposit",
-    detail: "We email our bank details; upload your proof of payment on the order page",
+    title: "Bank-to-bank transfer",
+    detail: "Transfer to our bank account, then upload your proof of payment on the order page",
   },
   COD: { title: "Cash on delivery", detail: "Pay the driver when your order arrives" },
   PAY_ON_PICKUP: { title: "Pay on pick-up", detail: "Pay at our Naic plant when you collect" },

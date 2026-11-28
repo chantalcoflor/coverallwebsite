@@ -270,6 +270,7 @@ new value):
 | Key                    | Value                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `bankAccounts`         | `[{ "bank", "accountName", "accountNumber", "branch"? }]` (1–5) — shown on order pages, emails and the PDF |
+| `gcashAccounts`        | `[{ "accountName", "number" }]` (1–3) — GCash Send Money details shown on order pages, emails and the PDF  |
 | `minimumOrderCentavos` | integer, `0` = no minimum                                                                                  |
 | `pickup`               | `{ "enabled", "label", "address", "payOnPickupAllowed" }`                                                  |
 | `announcement`         | `{ "enabled", "text", "href" }` — top banner; `href` must be a site path or `https://`                     |
@@ -385,8 +386,10 @@ re-queues FAILED rows (all of that type when `ids` is omitted) and sends them im
   factory color and/or `customColorCode` holds the customer's code (a picked color is sent as
   a hex like `#4285A6`).
 - Enums — `status`: see the table above; `paymentStatus`: `UNPAID`, `AWAITING_VERIFICATION`,
-  `PAID`, `FAILED`, `REFUNDED`; `paymentMethod`: `PAYMONGO`, `BANK_TRANSFER`, `COD`,
-  `PAY_ON_PICKUP`; `customer.type`: `HOMEOWNER`, `CONTRACTOR`, `COMPANY`, `DEALER`.
+  `PAID`, `FAILED`, `REFUNDED`; `paymentMethod`: `GCASH`, `BANK_TRANSFER`, `COD` (offered at
+  checkout since Nov 2026), plus `PAYMONGO` and `PAY_ON_PICKUP` on older orders. GCash and bank
+  transfer orders get a customer-uploaded proof (`order.payment_proof_uploaded`); confirm them with
+  `paymentStatus: "PAID"`; `customer.type`: `HOMEOWNER`, `CONTRACTOR`, `COMPANY`, `DEALER`.
 
 ### Lead
 

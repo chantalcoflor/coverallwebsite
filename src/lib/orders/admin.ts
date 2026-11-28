@@ -43,7 +43,7 @@ const STATUSES = [
 export const orderPatchSchema = z
   .object({
     status: z.enum(STATUSES).optional(),
-    /** PAID confirms a bank transfer / COD / pick-up payment; REFUNDED records a refund. */
+    /** PAID confirms a GCash / bank transfer / COD payment; REFUNDED records a refund. */
     paymentStatus: z.enum(["PAID", "REFUNDED", "FAILED"]).optional(),
     deliveryFeeCentavos: z.number().int().min(0).max(10_000_000).optional(),
     adminNotes: z.string().max(5000).nullable().optional(),
