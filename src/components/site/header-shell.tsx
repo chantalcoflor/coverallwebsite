@@ -21,7 +21,9 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
 
   return (
     <header
-      className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4"
+      // Exactly --nav-space tall: the negative margin below then cancels the header's own
+      // height, so the first section slides under the pill but never over the announcement bar.
+      className="pointer-events-none sticky top-0 z-40 h-[var(--nav-space)] px-3 pt-3 sm:px-5 sm:pt-4"
       style={{ marginBottom: "calc(var(--nav-space) * -1)" }}
     >
       <div

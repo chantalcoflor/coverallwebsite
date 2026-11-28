@@ -120,7 +120,8 @@ export const storeConfig = {
 
   announcement: {
     enabled: true,
-    text: "FREE site inspection & project quotation — call (02) 8664-8860",
+    // A leading all-caps word becomes a badge; the bar adds "Book now" and the phone link.
+    text: "FREE site inspection & project quotation",
     href: "/book-inspection",
   },
 } as const;
