@@ -3,9 +3,11 @@
 ## Home hero: AHU room before / after (2026-11-28)
 
 - The rooftop-duct photo in the home hero is replaced by a **before/after slider** of the AHU
-  room at Vista Mall Bataan (client photos `20230516_154008.jpg` and `20230619_071013.jpg`
+  room at Vista Mall Bataan (client photos `20230516_154125.jpg` and `20230619_071013.jpg`
   from the Bataan site pictures, resized to 1600 px, orientation fixed). Drag the divider or
   use the arrow keys (native range input, labelled for screen readers).
+- The corner can is now **COVERALL LX02 Semi-Gloss Latex** (the topcoat used on this job) and
+  links to its product page; the caption names it.
 - New component `src/components/site/before-after.tsx`; unused `hero-rooftop-ducts-focus.jpg`
   removed (the original duct photo is still used on About / Projects and for link previews).
 

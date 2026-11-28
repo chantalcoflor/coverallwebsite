@@ -214,7 +214,7 @@ export default function HomePage() {
                 priority
                 className="aspect-[5/4] rounded-3xl ring-1 ring-white/10"
                 before={{
-                  src: "/images/ahu-room-before.jpg",
+                  src: "/images/ahu-room-before-wide.jpg",
                   alt: "AHU room on a mall rooftop before repainting: weathered grey walls with white patch repairs",
                 }}
                 after={{
@@ -223,18 +223,23 @@ export default function HomePage() {
                 }}
               />
               <figcaption className="mt-3 text-sm text-ink-200">
-                AHU room at Vista Mall Bataan, before and after our crews — drag to compare.
+                AHU room at Vista Mall Bataan, topcoated with COVERALL LX02 Semi-Gloss Latex — drag
+                to compare.
               </figcaption>
             </figure>
-            <div className="absolute -top-6 -right-3 w-28 drop-shadow-2xl sm:-right-6 sm:w-36">
+            {/* The topcoat used on this AHU room — links to the product */}
+            <Link
+              href="/shop/c-lx02-semi-gloss-latex"
+              className="absolute -top-6 -right-3 w-28 drop-shadow-2xl transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-500/60 sm:-right-6 sm:w-36"
+            >
               <Image
-                src="/images/products/c-rp100-roofing-paint.webp"
-                alt="COVERALL RP100 Roofing Paint can"
+                src="/images/products/c-lx02-semi-gloss-latex.webp"
+                alt="COVERALL LX02 Semi-Gloss Latex, the topcoat used on this AHU room"
                 width={420}
                 height={540}
                 className="h-auto w-full"
               />
-            </div>
+            </Link>
           </div>
         </div>
       </section>
