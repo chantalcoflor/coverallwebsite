@@ -36,8 +36,7 @@ export function ContactAside({ children }: { children?: React.ReactNode }) {
           </li>
           <li className="flex gap-3">
             <Clock className="mt-0.5 size-4 shrink-0 text-orange-400" aria-hidden />
-            {/* TODO: client to confirm office hours */}
-            Monday to Saturday, 8:00 AM – 5:00 PM
+            {site.hours.display}
           </li>
         </ul>
       </div>

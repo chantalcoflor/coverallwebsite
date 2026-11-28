@@ -66,7 +66,8 @@ export function ProductCard({
               <span className="size-4 rounded-full bg-[#1d1f20] ring-1 ring-white" />
               <span className="size-4 rounded-full bg-[conic-gradient(#e63946,#ff9933,#f4d35e,#2a9d8f,#3a6ea5,#7b2cbf,#e63946)] ring-1 ring-white" />
             </span>
-            {product.colorCount > 0 ? `${product.colorCount + 2} colors` : "Colors"}
+            {/* No count: the color picker allows any color */}
+            Choose any color
           </span>
         )}
       </div>

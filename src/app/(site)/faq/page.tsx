@@ -19,11 +19,11 @@ const faqs: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "How do I choose a color?",
-    a: "Products with color options show White, Black and Custom swatches under the product photo. Custom lets you pick one of our factory colors or type a color code. Custom colors are confirmed by our team before production. On-screen colors are approximate.",
+    a: "Products with color options show White, Black and Custom color next to the price. Custom color opens a window where you can choose one of our colors, pick any color on the color wheel, or type a color code or notes. Custom colors are confirmed by our team before production. On-screen colors are approximate.",
   },
   {
-    q: "Why do White and Black cost less than custom colors?",
-    a: "White and Black are our standard production colors. Custom colors need extra tinting and checking, so they are priced at the higher end of the range.",
+    q: "Why do prices differ by color?",
+    a: "Some pigments cost more than others, so each of our colors has its own price, shown when you choose it. A color that is not on our list (picked on the color wheel or given as a code) is made to order and priced at the product's highest color price.",
   },
   {
     q: "Where do you deliver?",

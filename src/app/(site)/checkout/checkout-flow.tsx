@@ -431,6 +431,9 @@ export function CheckoutFlow({ config }: { config: CheckoutConfig }) {
               <button
                 type="button"
                 onClick={() => setStep((s) => s - 1)}
+                // Keep focus where it is: blurring a field re-validates it, its error text can
+                // disappear and shift the layout mid-click, so the click would miss the button.
+                onMouseDown={(e) => e.preventDefault()}
                 className="inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-ink-900 ring-1 ring-sand-300 hover:bg-sand-100"
               >
                 <ArrowLeft className="size-4" aria-hidden /> Back
@@ -444,6 +447,9 @@ export function CheckoutFlow({ config }: { config: CheckoutConfig }) {
               <button
                 type="button"
                 onClick={next}
+                // Keep focus where it is: blurring a field re-validates it, its error text can
+                // disappear and shift the layout mid-click, so the click would miss the button.
+                onMouseDown={(e) => e.preventDefault()}
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-ink-900 px-7 font-semibold text-white hover:bg-ink-800"
               >
                 Continue <ArrowRight className="size-4" aria-hidden />

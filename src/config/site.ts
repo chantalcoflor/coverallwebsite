@@ -37,6 +37,7 @@ export const site = {
     mobiles: [
       { display: "+63 917 362 4701", e164: "+639173624701" },
       { display: "+63 916 679 4418", e164: "+639166794418" },
+      { display: "+63 947 576 8450", e164: "+639475768450" },
     ],
     email: "coverall.incorporated@gmail.com",
   },
@@ -45,6 +46,12 @@ export const site = {
     instagram: "https://www.instagram.com/coverall.incorporated",
     messenger: process.env.NEXT_PUBLIC_MESSENGER_URL ?? "https://m.me/coverall.incorporated",
     viber: process.env.NEXT_PUBLIC_VIBER_NUMBER ?? "+639173624701",
+  },
+  /** Office / plant hours (confirmed by the client, Nov 2026) */
+  hours: {
+    display: "Monday to Saturday, 7:00 AM – 4:00 PM",
+    /** schema.org openingHours */
+    schema: "Mo-Sa 07:00-16:00",
   },
   /** Google Maps embed query for the Contact page */
   mapQuery: "Calubcob, Naic, Cavite, Philippines",

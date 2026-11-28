@@ -420,7 +420,7 @@ re-queues FAILED rows (all of that type when `ids` is omitted) and sends them im
 ```
 
 - `type`: `SITE_INSPECTION` (prefix `INS-`), `QUOTATION` (`QUO-`), `DEALER_APPLICATION`
-  (`DLR-`), `CONTACT` (`MSG-`). Only the matching detail object is filled.
+  (`AGT-`; `DLR-` before Nov 2026), `CONTACT` (`MSG-`). Only the matching detail object is filled.
 - `quoteItems[]`: `{ productId, productName, colorName, unit, quantity, note }` — `productId`
   is `null` for "other / not listed" items.
 - `dealerApplication`: `{ businessName, businessType, businessAddress, tin, yearsInBusiness,

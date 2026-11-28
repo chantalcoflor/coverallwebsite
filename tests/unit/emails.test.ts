@@ -55,7 +55,7 @@ describe("email templates", () => {
 
   it("confirmation shows totals, bank details and the order link", () => {
     const e = orderConfirmationEmail(order, banks);
-    expect(e.subject).toBe("Your COVERALL order CPPMI-20261127-0001");
+    expect(e.subject).toBe("Order confirmed — your COVERALL order CPPMI-20261127-0001");
     expect(e.html).toContain("₱1,250.00");
     expect(e.html).toContain("0000-1111-22");
     expect(e.html).toContain("/order/tok_abcdefghijklmnopqrstuvwxyz");
@@ -104,6 +104,68 @@ describe("email templates", () => {
     expect(leadCompanyEmail(lead).subject).toContain("INS-20261127-0001");
     expect(leadCompanyEmail(lead).html).toContain("2 file(s)");
     expect(leadAcknowledgementEmail(lead).html).toContain("free site inspection");
+  });
+
+  it("every website form gets its own, clear subject line", () => {
+    const base = {
+      name: "Maria Santos",
+      company: null,
+      email: "m@example.com",
+      phone: "0917",
+      uploadCount: 0,
+    };
+    const subj = (l: Parameters<typeof leadCompanyEmail>[0]) => leadCompanyEmail(l).subject;
+    expect(
+      subj({
+        ...base,
+        type: "SITE_INSPECTION",
+        reference: "INS-1",
+        message: null,
+        details: [
+          ["Project address", "Naic, Cavite"],
+          ["Type of work", "Roof waterproofing"],
+        ],
+      }),
+    ).toBe("[Inspection Request] INS-1 — Maria Santos · Roof waterproofing · Naic, Cavite");
+    expect(
+      subj({
+        ...base,
+        type: "QUOTATION",
+        reference: "QUO-1",
+        message: null,
+        details: [["Products", "2 × Roofing Paint\n1 × Epoxy Primer"]],
+      }),
+    ).toBe("[Quotation Request] QUO-1 — Maria Santos · 2 × Roofing Paint +1 more");
+    expect(
+      subj({
+        ...base,
+        type: "DEALER_APPLICATION",
+        reference: "AGT-1",
+        message: null,
+        details: [["Based in", "Naic, Cavite"]],
+      }),
+    ).toBe("[Agent Application] AGT-1 — Maria Santos · Naic, Cavite");
+    expect(
+      subj({
+        ...base,
+        type: "CONTACT",
+        reference: "MSG-1",
+        message: "Subject: Bulk order\n\nHello",
+        details: [],
+      }),
+    ).toBe("[Website Inquiry] MSG-1 — Maria Santos · Bulk order");
+    expect(newOrderCompanyEmail(order).subject).toMatch(
+      /^\[Website Order\] CPPMI-20261127-0001 — .* · ₱1,250.00 · Bank transfer/,
+    );
+    expect(
+      leadAcknowledgementEmail({
+        ...base,
+        type: "DEALER_APPLICATION",
+        reference: "AGT-1",
+        message: null,
+        details: [],
+      }).subject,
+    ).toBe("We received your agent application — COVERALL reference AGT-1");
   });
 });
 

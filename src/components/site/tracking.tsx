@@ -4,8 +4,12 @@ import { useEffect } from "react";
 
 import { openConsentSettings, trackPurchase } from "@/lib/analytics";
 
-/** Footer link that reopens the cookie banner. */
+/**
+ * Footer link that reopens the cookie banner. Hidden when no analytics IDs are configured —
+ * then there is no banner (nothing to consent to) and the button would do nothing.
+ */
 export function CookieSettingsButton({ className }: { className?: string }) {
+  if (!process.env.NEXT_PUBLIC_GA4_ID && !process.env.NEXT_PUBLIC_META_PIXEL_ID) return null;
   return (
     <button type="button" onClick={openConsentSettings} className={className}>
       Cookie settings

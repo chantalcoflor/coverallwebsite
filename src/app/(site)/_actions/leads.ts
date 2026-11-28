@@ -28,7 +28,7 @@ type LeadKind = "SITE_INSPECTION" | "QUOTATION" | "DEALER_APPLICATION" | "CONTAC
 const PREFIX: Record<LeadKind, string> = {
   SITE_INSPECTION: "INS",
   QUOTATION: "QUO",
-  DEALER_APPLICATION: "DLR",
+  DEALER_APPLICATION: "AGT", // "Become an Agent" applications
   CONTACT: "MSG",
 };
 

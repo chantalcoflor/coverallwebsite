@@ -1,5 +1,46 @@
 # Changelog
 
+## Full-site QA, "Message us" assistant, clear email subjects (2026-11-28)
+
+**Site-wide check.** A browser robot visited all 167 pages (every product, category filter and
+quote link) on desktop and phone, and clicked through 30 flows: header, phone menu, footer,
+home, shop search/filters/sort, product colors and pop-up, coverage calculator, basket drawer
+and page, full checkout (validation, back, delivery fee, review, place order), order page (PDF,
+proof of payment), all four forms (empty + real submission), FAQ, data sheets, 404, redirects,
+sitemap. All pass. Bugs found and fixed:
+- **Checkout "Back" did nothing** after a failed "Continue": the field losing focus removed an
+  error message, the layout shifted mid-click and the click missed. Step buttons now keep focus.
+- **"Cookie settings" footer button did nothing** when no analytics IDs are set (there is no
+  banner then). It is now hidden in that case.
+- **Local database kept dropping** (`prisma dev` breaks for good after ~30 connections are cut
+  without a proper close). Local pool now closes idle connections at once
+  (`DATABASE_POOL_MAX=1` only; hosted Postgres unchanged).
+- **FAQ answers were outdated** (color picker location; "White and Black cost less").
+- **Product cards showed a color count** that didn't match reality — removed ("Choose any color").
+
+**"Message us" assistant.** The floating button now opens a chat window that answers
+automatically from CPPMI's own material only — live catalog and per-color prices, the 32
+Technical Data Sheets (OCR'd, cleaned and checked: drying time, mixing ratio, pot life,
+coverage, thinner, packaging, surface preparation, application), the company profile, delivery
+zones and fees, payment, returns, inspection, agent program and office hours. Unknown → "Sorry,
+I don't have the answer to that" with email / call / contact-form links. Delivery time always
+gets the fixed answer (depends on weather, order quantity and production). No AI service, no
+API key, nothing stored. `POST /api/chat` (rate limited). The RP100 sheet's "To Recoat 45 hours"
+is left out until the client confirms it (likely 4–5 hours).
+
+**Email subjects.** Every email from a website form now says what it is:
+`[Website Order] CPPMI-… — name · ₱total · payment · Delivery/Pick-up`,
+`[Website Order] PAID …`, `[Website Order] Proof of payment to verify …`,
+`[Inspection Request] INS-… — name · type of work · address`,
+`[Quotation Request] QUO-… — name · first item +N more`,
+`[Agent Application] AGT-… — name · city`, `[Website Inquiry] MSG-… — name · subject`.
+Customers get "Order confirmed — your COVERALL order …" / "We received your … — COVERALL
+reference …". Agent applications now use the `AGT-` reference prefix (was `DLR-`).
+
+**Other changes.** Original logo (no white accent) in the footer and email header. Office hours
+Monday–Saturday 7:00 AM – 4:00 PM (contact page, chat, structured data). New mobile
++63 947 576 8450. "Projects you could refer a month" removed from the agent form.
+
 ## Per-color prices from the updated price list (2026-11-28)
 
 - **Each named color has its own price** (new `ProductColor.priceCentavos`, migration

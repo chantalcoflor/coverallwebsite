@@ -44,7 +44,7 @@ function layout(opts: { preheader: string; heading: string; body: string }): str
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.ivory};padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid ${C.line};border-radius:16px;overflow:hidden;">
 <tr><td style="background:${C.ink};padding:20px 28px;border-bottom:4px solid ${C.orange};">
-<img src="${site.url}/brand/logo-horizontal-light.png" alt="${esc(site.legalName)}" height="40" style="display:block;height:40px;border:0;">
+<img src="${site.url}/brand/logo-horizontal.png" alt="${esc(site.legalName)}" height="40" style="display:block;height:40px;border:0;">
 </td></tr>
 <tr><td style="padding:28px;">
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:${C.ink};">${esc(opts.heading)}</h1>
@@ -214,7 +214,7 @@ export function orderConfirmationEmail(
       `Custom colors are confirmed by our team before production. You can check your order anytime at <a href="${esc(orderUrl(o))}" style="color:${C.orangeText};">your order page</a>.`,
     );
   return {
-    subject: `Your COVERALL order ${o.orderNumber}`,
+    subject: `Order confirmed — your COVERALL order ${o.orderNumber}`,
     html: layout({
       preheader: `Order ${o.orderNumber} — ${peso(o.totalCentavos)}`,
       heading: "Thank you for your order",
@@ -238,7 +238,7 @@ export function newOrderCompanyEmail(o: OrderForEmail): RenderedEmail {
       `The PDF order form is attached. Customer link: <a href="${esc(orderUrl(o))}">${esc(orderUrl(o))}</a>`,
     );
   return {
-    subject: `New order ${o.orderNumber} — ${peso(o.totalCentavos)} (${PAYMENT_NAMES[o.paymentMethod]})`,
+    subject: `[Website Order] ${o.orderNumber} — ${o.customerName} · ${peso(o.totalCentavos)} · ${PAYMENT_NAMES[o.paymentMethod]} · ${o.fulfillment === "PICKUP" ? "Pick-up" : "Delivery"}`,
     html: layout({
       preheader: `${o.customerName} · ${peso(o.totalCentavos)}`,
       heading: `New order ${o.orderNumber}`,
@@ -264,8 +264,8 @@ export function paymentReceivedEmail(
   return {
     subject:
       audience === "customer"
-        ? `Payment received — order ${o.orderNumber}`
-        : `PAID: order ${o.orderNumber} (${peso(o.totalCentavos)})`,
+        ? `Payment received — COVERALL order ${o.orderNumber}`
+        : `[Website Order] PAID ${o.orderNumber} — ${o.customerName} · ${peso(o.totalCentavos)}`,
     html: layout({
       preheader: `Payment received for ${o.orderNumber}`,
       heading: "Payment received",
@@ -281,7 +281,7 @@ export function proofUploadedCompanyEmail(o: OrderForEmail): RenderedEmail {
       `The customer uploaded a proof of payment for order <strong>${esc(o.orderNumber)}</strong> (${peso(o.totalCentavos)}). Please verify it against the bank account and update the order.`,
     ) + detailsBlock(o);
   return {
-    subject: `Proof of payment uploaded — order ${o.orderNumber}`,
+    subject: `[Website Order] Proof of payment to verify — ${o.orderNumber} · ${o.customerName} · ${peso(o.totalCentavos)}`,
     html: layout({
       preheader: `Verify payment for ${o.orderNumber}`,
       heading: "Proof of payment to verify",
@@ -307,11 +307,44 @@ export interface LeadForEmail {
 }
 
 const LEAD_TITLES: Record<LeadForEmail["type"], string> = {
-  SITE_INSPECTION: "Site inspection request",
+  SITE_INSPECTION: "Free site inspection request",
   QUOTATION: "Quotation request",
   DEALER_APPLICATION: "Agent application",
-  CONTACT: "Contact message",
+  CONTACT: "Inquiry",
 };
+
+/** Bracketed tag at the start of the team's subject line, one per website form. */
+const LEAD_TAGS: Record<LeadForEmail["type"], string> = {
+  SITE_INSPECTION: "[Inspection Request]",
+  QUOTATION: "[Quotation Request]",
+  DEALER_APPLICATION: "[Agent Application]",
+  CONTACT: "[Website Inquiry]",
+};
+
+/** One key detail for the subject so the team can tell requests apart in the inbox. */
+function leadSubjectDetail(l: LeadForEmail): string {
+  const d = (label: string) => l.details.find(([k]) => k === label)?.[1];
+  const firstLine = (s: string | null | undefined, n = 60) => {
+    const t = (s ?? "").split("\n")[0]!.trim();
+    return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+  };
+  switch (l.type) {
+    case "SITE_INSPECTION":
+      return [d("Type of work"), firstLine(d("Project address"), 40)].filter(Boolean).join(" · ");
+    case "QUOTATION": {
+      const items = d("Products")?.split("\n") ?? [];
+      return items.length
+        ? `${firstLine(items[0], 40)}${items.length > 1 ? ` +${items.length - 1} more` : ""}`
+        : "";
+    }
+    case "DEALER_APPLICATION":
+      return d("Based in") ?? "";
+    case "CONTACT": {
+      const subj = /^Subject:\s*(.+)$/m.exec(l.message ?? "")?.[1];
+      return firstLine(subj ?? l.message, 60);
+    }
+  }
+}
 
 function leadTable(l: LeadForEmail): string {
   const rows: [string, string][] = [
@@ -337,7 +370,12 @@ function leadTable(l: LeadForEmail): string {
 export function leadCompanyEmail(l: LeadForEmail): RenderedEmail {
   const title = LEAD_TITLES[l.type];
   return {
-    subject: `${title} ${l.reference} — ${l.name}${l.company ? ` (${l.company})` : ""}`,
+    subject: [
+      `${LEAD_TAGS[l.type]} ${l.reference} — ${l.name}${l.company ? ` (${l.company})` : ""}`,
+      leadSubjectDetail(l),
+    ]
+      .filter(Boolean)
+      .join(" · "),
     html: layout({
       preheader: `${title} from ${l.name}`,
       heading: `New ${title.toLowerCase()}`,
@@ -366,7 +404,7 @@ export function leadAcknowledgementEmail(l: LeadForEmail): RenderedEmail {
     p(esc(ACK[l.type])) +
     p(`Need us sooner? Call ${esc(site.contact.telephone.display)} or reply to this email.`);
   return {
-    subject: `We received your ${title.toLowerCase()} (${l.reference})`,
+    subject: `We received your ${title.toLowerCase()} — COVERALL reference ${l.reference}`,
     html: layout({
       preheader: `Reference ${l.reference}`,
       heading: "Thank you — we got your request",

@@ -30,7 +30,6 @@ export function AgentForm() {
       tin: "",
       yearsInBusiness: "",
       areasCovered: "",
-      estMonthlyVolume: "",
       message: "",
     },
   });
@@ -78,7 +77,7 @@ export function AgentForm() {
           required
           autoComplete="address-level2"
         />
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2">
           <TextField form={form} name="tin" label="TIN" />
           <TextField
             form={form}
@@ -86,12 +85,6 @@ export function AgentForm() {
             label="Years of experience"
             type="number"
             min={0}
-          />
-          <TextField
-            form={form}
-            name="estMonthlyVolume"
-            label="Projects you could refer a month"
-            placeholder="e.g. 2–3 roofs"
           />
         </div>
         <TextField

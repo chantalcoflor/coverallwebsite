@@ -637,5 +637,6 @@ const organizationJsonLd = {
     areaServed: "PH",
     availableLanguage: ["en", "fil"],
   })),
+  openingHours: site.hours.schema,
   sameAs: [site.social.facebook, site.social.instagram],
 };

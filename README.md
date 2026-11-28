@@ -70,7 +70,7 @@ src/data/                catalog.ts (products, prices, colors, part counts),
                          company-profile.ts
 src/lib/                 catalog.ts (cached DB reads), catalog-filter.ts, cart/, forms/schemas.ts,
                          security/request-guard.ts (rate limit, Turnstile), uploads.ts,
-                         references.ts (INS-/QUO-/DLR-/MSG- numbers), money.ts, pricing.ts
+                         references.ts (INS-/QUO-/AGT-/MSG- numbers), money.ts, pricing.ts
 tests/unit/              catalog, pricing, store config, storefront (cart, filters, forms, uploads)
 ```
 

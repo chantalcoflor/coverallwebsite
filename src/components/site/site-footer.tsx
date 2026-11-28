@@ -21,7 +21,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-12 lg:px-8">
         <div className="md:col-span-4">
           <Image
-            src="/brand/logo-horizontal-light.png"
+            src="/brand/logo-horizontal.png"
             alt={site.legalName}
             width={860}
             height={200}
