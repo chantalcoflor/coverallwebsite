@@ -1,11 +1,18 @@
 "use client";
 
-import { Calculator, Check, Info, ShoppingBag } from "lucide-react";
+import { Calculator, Check, Info, Palette, Pencil, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { createContext, use, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { QuantityStepper } from "@/components/cart/cart-drawer";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { trackAddToCart } from "@/lib/analytics";
 import { clampQuantity, type NewCartLine } from "@/lib/cart/lines";
 import { useCart } from "@/lib/cart/store";
@@ -120,7 +127,7 @@ export function ProductConfigurator({
   return <ConfiguratorContext value={value}>{children}</ConfiguratorContext>;
 }
 
-/* ── Left column: image + swatches directly under it ─────────────────────── */
+/* ── Left column: product image (tinted with the chosen color) ────────────── */
 
 export function ProductGallery() {
   const { product, kind, tint } = useConfigurator();
@@ -138,9 +145,16 @@ export function ProductGallery() {
           className="aspect-square"
         />
       </div>
-      {product.hasColorSwatches && <SwatchPicker />}
     </div>
   );
+}
+
+/* ── Right column: color choice (picker + code/notes open in a pop-up) ───── */
+
+export function ColorChooser() {
+  const { product } = useConfigurator();
+  if (!product.hasColorSwatches) return null;
+  return <SwatchPicker />;
 }
 
 function SwatchPicker() {
@@ -156,6 +170,7 @@ function SwatchPicker() {
     setPickedHex,
   } = useConfigurator();
   const panelId = useId();
+  const [pickerOpen, setPickerOpen] = useState(false);
   const available = new Set(product.variants.filter((v) => v.isAvailable).map((v) => v.kind));
   const options: { kind: SwatchKind; label: string; style: React.CSSProperties }[] = [
     { kind: "WHITE", label: "White", style: { background: FIXED.WHITE.hex } },
@@ -171,13 +186,13 @@ function SwatchPicker() {
   ];
   const selectedLabel =
     kind === "CUSTOM"
-      ? namedColor || pickedHex || colorCode.trim() || "Custom — choose below"
+      ? namedColor || pickedHex || colorCode.trim() || "Custom — choose a color"
       : kind
         ? FIXED[kind].name
         : null;
 
   return (
-    <div className="mt-5 rounded-2xl border border-sand-200 bg-white p-5">
+    <div className="rounded-2xl border border-sand-200 bg-white p-5">
       <div className="flex items-baseline justify-between gap-3">
         <p id={`${panelId}-label`} className="text-sm font-semibold text-ink-950">
           Color{" "}
@@ -203,7 +218,11 @@ function SwatchPicker() {
                 type="button"
                 role="radio"
                 aria-checked={checked}
-                onClick={() => setKind(o.kind)}
+                onClick={() => {
+                  setKind(o.kind);
+                  // No factory colors to choose from: go straight to the picker pop-up
+                  if (o.kind === "CUSTOM" && product.colors.length === 0) setPickerOpen(true);
+                }}
                 className={cn(
                   "group flex items-center gap-2.5 rounded-full border bg-white py-1.5 pr-4 pl-1.5 text-sm font-medium transition-all",
                   checked
@@ -235,10 +254,10 @@ function SwatchPicker() {
         <div className="mt-5 space-y-4 rounded-xl bg-sand-100/70 p-4">
           {product.colors.length > 0 && (
             <fieldset>
-              <legend className="text-xs font-semibold tracking-wide text-ink-700 uppercase">
+              <legend className="text-xs font-semibold tracking-wide text-ink-800 uppercase">
                 Factory colors
                 {namedColor && (
-                  <span className="ml-2 font-normal tracking-normal text-ink-900 normal-case">
+                  <span className="ml-2 font-normal tracking-normal text-ink-950 normal-case">
                     {namedColor}
                   </span>
                 )}
@@ -273,9 +292,56 @@ function SwatchPicker() {
               </div>
             </fieldset>
           )}
+
+          {/* Summary of the picked color / code, with a button that opens the pop-up */}
+          <div className="flex flex-wrap items-center gap-3">
+            {(pickedHex || colorCode.trim()) && (
+              <p className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink-950">
+                {pickedHex && (
+                  <span
+                    aria-hidden
+                    className="size-7 shrink-0 rounded-md ring-1 ring-black/15 ring-inset"
+                    style={{ background: pickedHex }}
+                  />
+                )}
+                <span className="truncate">
+                  {[pickedHex, colorCode.trim()].filter(Boolean).join(" · ")}
+                </span>
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => setPickerOpen(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink-950 ring-1 ring-ink-950/20 transition-colors hover:ring-ink-950 focus-visible:ring-3 focus-visible:ring-orange-500/40 focus-visible:outline-none"
+            >
+              {pickedHex || colorCode.trim() ? (
+                <>
+                  <Pencil className="size-4" aria-hidden /> Change color or notes
+                </>
+              ) : (
+                <>
+                  <Palette className="size-4" aria-hidden />
+                  {product.colors.length > 0
+                    ? "Pick any color or enter a code"
+                    : "Pick a color or enter a code"}
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto rounded-2xl bg-white p-6 sm:max-w-md">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-ink-700 uppercase">
-              {product.colors.length > 0 ? "Or pick any color" : "Pick your color"}
+            <DialogTitle className="text-lg font-bold text-ink-950">Custom color</DialogTitle>
+            <DialogDescription className="mt-1 text-ink-800">
+              Pick any color, enter a color code, or both.
+            </DialogDescription>
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-ink-800 uppercase">
+              Pick a color
             </p>
             <div className="mt-2">
               <ColorPicker
@@ -288,7 +354,7 @@ function SwatchPicker() {
             </div>
           </div>
           <label className="block">
-            <span className="text-xs font-semibold tracking-wide text-ink-700 uppercase">
+            <span className="text-xs font-semibold tracking-wide text-ink-800 uppercase">
               Color code or notes
             </span>
             <input
@@ -297,16 +363,20 @@ function SwatchPicker() {
               maxLength={MAX_COLOR_CODE_LENGTH}
               onChange={(e) => setColorCode(e.target.value)}
               placeholder="e.g. RAL 5015, a paint-chip code, or describe it"
-              className="mt-1.5 h-10 w-full rounded-lg border border-sand-300 bg-white px-3 text-sm text-ink-950 outline-none placeholder:text-ink-300 focus:border-orange-500 focus:ring-3 focus:ring-orange-500/20"
+              className="mt-1.5 h-10 w-full rounded-lg border border-sand-300 bg-white px-3 text-sm text-ink-950 outline-none placeholder:text-ink-500 focus:border-orange-500 focus:ring-3 focus:ring-orange-500/20"
             />
           </label>
-          <p className="flex gap-2 text-xs leading-relaxed text-ink-700">
+          <p className="flex gap-2 text-xs leading-relaxed text-ink-800">
             <Info className="mt-0.5 size-3.5 shrink-0 text-orange-700" aria-hidden />
             Custom colors are confirmed by our team before production. On-screen colors are
             approximate.
           </p>
-        </div>
-      )}
+          <DialogClose className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-orange-500 font-semibold text-ink-950 transition-colors hover:bg-orange-400 focus-visible:ring-3 focus-visible:ring-orange-500/40 focus-visible:outline-none">
+            <Check className="size-4" aria-hidden />
+            {pickedHex || colorCode.trim() ? "Use this color" : "Done"}
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -440,7 +510,7 @@ export function PurchasePanel() {
           <p id="color-required" className="mt-3 text-sm font-medium text-orange-700">
             {kind === "CUSTOM"
               ? "Choose a factory color, pick a color, or enter a color code."
-              : "Choose a color under the product image."}
+              : "Choose a color above."}
           </p>
         )
       )}

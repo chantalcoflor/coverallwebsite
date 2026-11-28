@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { ProductCard } from "@/components/product/product-card";
 import {
+  ColorChooser,
   CoverageCalculator,
   ProductConfigurator,
   ProductGallery,
@@ -142,18 +143,23 @@ async function ProductDetails({ params }: Pick<PageProps<"/shop/[slug]">, "param
                     {product.shortDescription}
                   </p>
                 )}
-                {product.tdsUrl && (
+              </div>
+
+              <ColorChooser />
+
+              {product.tdsUrl && (
+                <div>
                   <a
                     href={product.tdsUrl}
                     target="_blank"
                     rel="noopener"
-                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-700 ring-1 ring-orange-200 transition-colors hover:bg-orange-100"
+                    className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-700 ring-1 ring-orange-200 transition-colors hover:bg-orange-100"
                   >
                     <FileText className="size-4" aria-hidden />
                     View Technical Data Sheet
                   </a>
-                )}
-              </div>
+                </div>
+              )}
 
               <PurchasePanel />
               <CoverageCalculator />
