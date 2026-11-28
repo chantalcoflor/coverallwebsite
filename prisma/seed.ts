@@ -18,7 +18,7 @@ import { config } from "dotenv";
 import { storeConfig } from "../src/config/store";
 import { technicalDataSheets } from "../src/data/technical-data-sheets";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { buildVariants, productSlug } from "./data/build";
+import { buildColors, buildVariants, productSlug } from "./data/build";
 import { categories, colorHex, paintSystems, products } from "../src/data/catalog";
 
 config({ path: [".env.local", ".env"], quiet: true });
@@ -91,15 +91,24 @@ async function seedProducts(categoryIds: Map<string, string>): Promise<Map<strin
       });
     }
 
-    for (const [ci, name] of (p.colors ?? []).entries()) {
-      const hex = colorHex[name];
-      if (!hex) throw new Error(`No hex for color "${name}" (${p.code})`);
+    const colors = buildColors(p, colorHex);
+    for (const c of colors) {
       await db.productColor.upsert({
-        where: { productId_name: { productId: product.id, name } },
-        create: { productId: product.id, name, hex, sortOrder: ci },
-        update: { hex, sortOrder: ci },
+        where: { productId_name: { productId: product.id, name: c.name } },
+        create: { productId: product.id, ...c },
+        update: {
+          hex: c.hex,
+          priceCentavos: c.priceCentavos,
+          sortOrder: c.sortOrder,
+          isActive: true,
+        },
       });
     }
+    // Colors dropped from the price list are hidden (kept for past orders / admin history)
+    await db.productColor.updateMany({
+      where: { productId: product.id, name: { notIn: colors.map((c) => c.name) } },
+      data: { isActive: false },
+    });
 
     // Product photo: can cut-outs from the TDS sheets (scripts/README "Product images").
     // Re-synced on every run; images added later by staff (other URLs) are left alone.

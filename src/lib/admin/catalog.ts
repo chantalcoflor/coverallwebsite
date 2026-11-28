@@ -43,6 +43,7 @@ export function serializeProduct(p: ProductRow) {
     colors: p.colors.map((c) => ({
       name: c.name,
       hex: c.hex,
+      priceCentavos: c.priceCentavos,
       isActive: c.isActive,
       sortOrder: c.sortOrder,
     })),

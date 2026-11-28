@@ -9,6 +9,9 @@
  *
  * Prices are in PESOS here for readability; the seed converts them to centavos.
  * A [low, high] range follows the range rule: White & Black = low, Custom Color = high.
+ * `colorPrices` (price list "per color", Nov 2026) overrides that per color: "White" and
+ * "Black" set those variants; a named color gets its own price; any other custom color
+ * (picked on the color wheel / typed code) pays the high end.
  * `price: null` → "Request a Quote".
  *
  * TODO: client to confirm — ALL product descriptions below are draft copy written from
@@ -103,6 +106,7 @@ export const colorHex: Record<string, string> = {
   "Blue Green": "#0D8B8B",
   Brown: "#6D4C2F",
   Caramel: "#AF6E3D",
+  Cream: "#F2E6C9",
   "Chocolate Brown": "#5A3A22",
   Clear: "#F4F4F0",
   "Cream Surprise": "#F3E3B5",
@@ -127,6 +131,7 @@ export const colorHex: Record<string, string> = {
   Pink: "#E8A0B4",
   Red: "#C62828",
   "Red Oxide": "#7B2E1E",
+  Rosiana: "#E9B97A",
   "Rosiana Gloss": "#E9B97A",
   "Rosiana Matte": "#E9B97A",
   "Royal Blue": "#2346A0",
@@ -145,21 +150,19 @@ export const colorHex: Record<string, string> = {
 };
 
 // Shared named-color lists (brief §6)
-const LX_GLOSS_COLORS = [
-  "Apple Green",
-  "Baguio Green",
-  "Blue",
-  "Caramel",
-  "Chocolate Brown",
-  "Cream Surprise",
-  "Green",
-  "Ivory",
-  "Light Gray",
-  "Mint Green",
-  "Red",
-  "Yellow-Rosiana",
-  "Lemon Yellow",
-];
+// Latex semi-gloss / gloss: price list (Nov 2026), main table
+const LX_GLOSS_COLORS = ["Cream", "Brown", "Yellow", "Green", "Ivory", "Blue", "Rosiana", "Red"];
+const LX_GLOSS_PRICES: Record<string, number> = {
+  White: 800,
+  Cream: 800,
+  Brown: 800,
+  Yellow: 850,
+  Green: 1000,
+  Ivory: 1000,
+  Blue: 1000,
+  Rosiana: 1000,
+  Red: 1000,
+};
 const PU_202_COLORS = [
   "Apple Green",
   "Beige",
@@ -201,6 +204,8 @@ export interface CatalogProduct {
   swatches: boolean;
   /** Named factory colors offered under Custom Color */
   colors?: string[];
+  /** Pesos per color (keys: "White", "Black" or a name in `colors`). See header. */
+  colorPrices?: Record<string, number>;
   shortDescription: string;
   /** File name under /public/docs/tds/ */
   tds?: string;
@@ -218,7 +223,8 @@ export const products: CatalogProduct[] = [
     unit: "gal",
     price: [550, 980],
     swatches: true,
-    colors: ["Green", "Orange"],
+    colors: ["Green", "Orange", "Red"],
+    colorPrices: { White: 550, Green: 550, Orange: 700, Red: 980 },
     shortDescription:
       "Water-based acrylic flat latex for interior and exterior concrete and masonry walls. Low-sheen finish.",
     featured: true,
@@ -232,6 +238,7 @@ export const products: CatalogProduct[] = [
     price: [800, 1000],
     swatches: true,
     colors: LX_GLOSS_COLORS,
+    colorPrices: LX_GLOSS_PRICES,
     shortDescription:
       "Water-based acrylic semi-gloss latex for interior and exterior walls. Easier to wipe clean than flat finishes.",
     tds: "coverall-lx01-03-tds.pdf",
@@ -244,6 +251,7 @@ export const products: CatalogProduct[] = [
     price: [800, 1000],
     swatches: true,
     colors: LX_GLOSS_COLORS,
+    colorPrices: LX_GLOSS_PRICES,
     shortDescription:
       "Water-based acrylic gloss latex for interior and exterior walls where a glossy finish is wanted.",
     tds: "coverall-lx01-03-tds.pdf",
@@ -255,18 +263,18 @@ export const products: CatalogProduct[] = [
     unit: "gal",
     price: [750, 1100],
     swatches: true,
-    colors: [
-      "Azure Blue",
-      "Baguio Green",
-      "Cream Surprise",
-      "Lace Elbow",
-      "Off White",
-      "Pearl White",
-      "SM Blue",
-      "Spanish Red",
-      "Suede",
-      "Yellow",
-    ],
+    colors: ["Spanish Red", "Green", "Off White", "Blue", "Cream Surprise", "Yellow", "Red"],
+    colorPrices: {
+      "Spanish Red": 750,
+      Green: 750,
+      "Off White": 750,
+      Blue: 820,
+      Black: 860,
+      White: 900,
+      "Cream Surprise": 900,
+      Yellow: 950,
+      Red: 1100,
+    },
     shortDescription:
       "Acrylic roofing paint for metal and GI roofs. Apply over a suitable primer on galvanized iron.",
     tds: "coverall-rp100-tds.pdf",
@@ -504,7 +512,7 @@ export const products: CatalogProduct[] = [
     category: "topcoats",
     unit: "gal",
     parts: 2, // TDS shows Part A + Part B cans
-    price: [1800, 2200],
+    price: 2200, // Nov 2026 price list: flat ₱2,200 for every color
     swatches: true,
     colors: PU_202_COLORS,
     shortDescription:

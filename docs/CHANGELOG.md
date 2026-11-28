@@ -1,5 +1,25 @@
 # Changelog
 
+## Per-color prices from the updated price list (2026-11-28)
+
+- **Each named color has its own price** (new `ProductColor.priceCentavos`, migration
+  `20261128030000_color_prices`). Prices from the main "Selling Price" table:
+  - Flat Latex C-LX01: White/Green ₱550, Orange ₱700, Red ₱980.
+  - Semi-Gloss / Gloss Latex C-LX02/03: White/Cream/Brown ₱800, Yellow ₱850,
+    Green/Ivory/Blue/Rosiana/Red ₱1,000.
+  - Roofing Paint C-RP100: Spanish Red/Green/Off White ₱750, Blue ₱820, Black ₱860,
+    White/Cream Surprise ₱900, Yellow ₱950, Red ₱1,100.
+  - Polyurethane Topcoat C-PU 202F: flat ₱2,200 (was ₱1,800–2,200).
+- Colors picked on the color wheel (not on the list) pay the product's highest price.
+- Color lists follow the new price list; colors no longer offered are hidden (kept in the
+  database for past orders).
+- **Checkout charges the color's price on the server**; product cards show "from" the
+  lowest color price. The custom color pop-up lists "Our colors" with prices, then the color
+  wheel and code/notes.
+- Back-office API: `POST /products/{slug}/colors` accepts `priceCentavos`.
+- **Deploying:** run `prisma migrate deploy` then `prisma db seed` to load the new prices.
+- Where the two sheets disagreed, the main table was used (client decision).
+
 ## Agent program replaces the dealer program (2026-11-28)
 
 - **"Become an Agent"** replaces "Become a Dealer" everywhere (footer, FAQ, emails). The page

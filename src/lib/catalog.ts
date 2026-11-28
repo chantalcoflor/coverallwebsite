@@ -73,7 +73,8 @@ export interface ProductDetail extends ProductCard {
   metaTitle: string | null;
   metaDescription: string | null;
   variants: ProductVariantDetail[];
-  colors: { name: string; hex: string }[];
+  /** priceCentavos: the color's own price; null → the Custom Color variant price */
+  colors: { name: string; hex: string; priceCentavos: number | null }[];
   images: { url: string; alt: string }[];
   systems: { surface: string; title: string }[];
 }
@@ -98,6 +99,8 @@ const cardSelect = {
   },
   images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
   _count: { select: { colors: { where: { isActive: true } } } },
+  // Per-color prices widen the "from ₱…" range on cards
+  colors: { where: { isActive: true }, select: { priceCentavos: true } },
 } as const;
 
 type CardRow = {
@@ -122,10 +125,18 @@ type CardRow = {
   }[];
   images: { url: string }[];
   _count: { colors: number };
+  colors: { priceCentavos: number | null }[];
 };
 
 function toCard(p: CardRow): ProductCard {
-  const range = p.isQuoteOnly ? null : priceRange(p.variants, PUBLIC);
+  // A named color with its own price is sold as the Custom Color variant at that price
+  const custom = p.variants.find((v) => v.kind === "CUSTOM");
+  const colorOffers = custom
+    ? p.colors
+        .filter((c) => c.priceCentavos !== null)
+        .map((c) => ({ ...custom, priceCentavos: c.priceCentavos, dealerPriceCentavos: null }))
+    : [];
+  const range = p.isQuoteOnly ? null : priceRange([...p.variants, ...colorOffers], PUBLIC);
   return {
     id: p.id,
     slug: p.slug,
@@ -233,7 +244,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
       colors: {
         where: { isActive: true },
         orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-        select: { name: true, hex: true },
+        select: { name: true, hex: true, priceCentavos: true },
       },
       images: { orderBy: { sortOrder: "asc" }, select: { url: true, alt: true } },
       paintSystemSteps: {

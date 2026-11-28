@@ -63,6 +63,8 @@ interface Ctx {
   quantity: number;
   setQuantity: (q: number) => void;
   variant: ProductVariantDetail | null;
+  /** What the buyer pays per unit for the current choice (named colors can have their own price) */
+  unitPrice: number | null;
   tint: string | null;
   colorReady: boolean;
 }
@@ -102,6 +104,9 @@ export function ProductConfigurator({
         ? (product.colors.find((c) => c.name === namedColor)?.hex ?? pickedHex)
         : null;
 
+  const named = kind === "CUSTOM" ? product.colors.find((c) => c.name === namedColor) : undefined;
+  const unitPrice = named?.priceCentavos ?? variant?.priceCentavos ?? null;
+
   const colorReady =
     !product.hasColorSwatches ||
     kind === "WHITE" ||
@@ -121,6 +126,7 @@ export function ProductConfigurator({
     quantity,
     setQuantity: (q) => setQuantityRaw(clampQuantity(q)),
     variant,
+    unitPrice,
     tint,
     colorReady,
   };
@@ -181,6 +187,8 @@ function SwatchPicker() {
   } = useConfigurator();
   const panelId = useId();
   const [pickerOpen, setPickerOpen] = useState(false);
+  /** Price for colors not on the list (the Custom Color variant) */
+  const customPrice = product.variants.find((v) => v.kind === "CUSTOM")?.priceCentavos ?? null;
   const available = new Set(product.variants.filter((v) => v.isAvailable).map((v) => v.kind));
   const options: { kind: SwatchKind; label: string; style: React.CSSProperties }[] = [
     { kind: "WHITE", label: "White", style: { background: FIXED.WHITE.hex } },
@@ -266,20 +274,20 @@ function SwatchPicker() {
       </div>
 
       {/* The buyer's chosen custom color, shown as a large swatch (the product image is tinted too) */}
-      {kind === "CUSTOM" && (pickedHex || colorCode.trim()) && (
+      {kind === "CUSTOM" && (namedColor || pickedHex || colorCode.trim()) && (
         <div className="mt-4 flex items-center gap-3 rounded-xl bg-sand-100/70 p-3">
           <span
             aria-hidden
             className="h-12 w-16 shrink-0 rounded-lg ring-1 ring-black/15 ring-inset"
             style={{
               background:
-                pickedHex ?? "repeating-linear-gradient(45deg, #e9dfd3 0 6px, #fbf8f3 6px 12px)",
+                tint ?? "repeating-linear-gradient(45deg, #e9dfd3 0 6px, #fbf8f3 6px 12px)",
             }}
           />
           <div className="min-w-0 text-sm">
             <p className="font-semibold text-ink-950">Your color</p>
             <p className="truncate text-ink-800">
-              {[pickedHex, colorCode.trim()].filter(Boolean).join(" · ")}
+              {[namedColor || pickedHex, colorCode.trim()].filter(Boolean).join(" · ")}
             </p>
           </div>
         </div>
@@ -295,22 +303,89 @@ function SwatchPicker() {
                 name={product.name}
                 unit={product.unit}
                 imageUrl={product.imageUrl}
-                tint={pickedHex}
-                rainbow={!pickedHex}
+                tint={tint}
+                rainbow={!tint}
                 className="aspect-square"
               />
             </div>
             <div>
               <DialogTitle className="text-lg font-bold text-ink-950">Custom color</DialogTitle>
               <DialogDescription className="mt-1 text-ink-800">
-                Pick any color, enter a color code, or both. The can shows a preview.
+                {product.colors.length > 0
+                  ? "Choose one of our colors, or pick any color and add a code. The can shows a preview."
+                  : "Pick any color, enter a color code, or both. The can shows a preview."}
               </DialogDescription>
             </div>
           </div>
+          {product.colors.length > 0 && (
+            <fieldset>
+              <legend className="text-xs font-semibold tracking-wide text-ink-800 uppercase">
+                Our colors
+              </legend>
+              <div
+                role="radiogroup"
+                aria-label="Our colors"
+                className="mt-2 grid grid-cols-2 gap-2"
+              >
+                {product.colors.map((c) => {
+                  const on = namedColor === c.name;
+                  const price = c.priceCentavos ?? customPrice;
+                  return (
+                    <button
+                      key={c.name}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => {
+                        setNamedColor(on ? "" : c.name);
+                        setPickedHex(null);
+                      }}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-xl border bg-white p-2 text-left transition-colors",
+                        on
+                          ? "border-orange-500 ring-3 ring-orange-500/25"
+                          : "border-sand-300 hover:border-ink-300",
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className="relative size-8 shrink-0 rounded-lg ring-1 ring-black/15 ring-inset"
+                        style={{ background: c.hex }}
+                      >
+                        {on && (
+                          <Check
+                            className={cn(
+                              "absolute inset-0 m-auto size-4",
+                              isDark(c.hex) ? "text-white" : "text-ink-950",
+                            )}
+                          />
+                        )}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-ink-950">
+                          {c.name}
+                        </span>
+                        {price !== null && (
+                          <span className="block text-xs text-ink-800 tabular-nums">
+                            {formatPHP(price)}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
           <div>
             <p className="text-xs font-semibold tracking-wide text-ink-800 uppercase">
-              Pick a color
+              {product.colors.length > 0 ? "Or pick any color" : "Pick a color"}
             </p>
+            {product.colors.length > 0 && customPrice !== null && (
+              <p className="mt-0.5 text-xs text-ink-800">
+                Colors not on the list are {formatPHP(customPrice)} per {product.unit}.
+              </p>
+            )}
             <div className="mt-2">
               <ColorPicker
                 value={pickedHex}
@@ -341,7 +416,7 @@ function SwatchPicker() {
           </p>
           <DialogClose className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-orange-500 font-semibold text-ink-950 transition-colors hover:bg-orange-400 focus-visible:ring-3 focus-visible:ring-orange-500/40 focus-visible:outline-none">
             <Check className="size-4" aria-hidden />
-            {pickedHex || colorCode.trim() ? "Use this color" : "Done"}
+            {namedColor || pickedHex || colorCode.trim() ? "Use this color" : "Done"}
           </DialogClose>
         </DialogContent>
       </Dialog>
@@ -363,16 +438,18 @@ export function PurchasePanel() {
     setQuantity,
     tint,
     colorReady,
+    unitPrice,
   } = useConfigurator();
   const add = useCart((s) => s.add);
   const setDrawerOpen = useCart((s) => s.setDrawerOpen);
 
-  const prices = product.variants
-    .map((v) => v.priceCentavos)
-    .filter((p): p is number => p !== null);
+  const prices = [
+    ...product.variants.map((v) => v.priceCentavos),
+    ...product.colors.map((c) => c.priceCentavos),
+  ].filter((p): p is number => p !== null);
   const min = prices.length ? Math.min(...prices) : null;
   const max = prices.length ? Math.max(...prices) : null;
-  const price = variant?.priceCentavos ?? null;
+  const price = variant ? unitPrice : null;
 
   if (product.isQuoteOnly || min === null) {
     return (
@@ -447,9 +524,7 @@ export function PurchasePanel() {
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
         VAT inclusive.
-        {product.hasColorSwatches &&
-          price === null &&
-          " White & Black use the lower price; custom colors the higher."}
+        {product.hasColorSwatches && price === null && " Price depends on the color you choose."}
       </p>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">

@@ -66,7 +66,10 @@ export async function priceLines(
           isAvailable: true,
           isQuoteOnly: true,
           hasColorSwatches: true,
-          colors: { where: { isActive: true }, select: { name: true, hex: true } },
+          colors: {
+            where: { isActive: true },
+            select: { name: true, hex: true, priceCentavos: true },
+          },
         },
       },
     },
@@ -82,7 +85,7 @@ export async function priceLines(
       errors.push({ variantId: line.variantId, message: "This product is no longer available." });
       continue;
     }
-    const price = p.isQuoteOnly ? null : unitPriceFor(v, { isDealer: false });
+    let price = p.isQuoteOnly ? null : unitPriceFor(v, { isDealer: false });
     if (price === null) {
       errors.push({ variantId: v.id, message: `${p.name} is sold by quotation only.` });
       continue;
@@ -113,6 +116,8 @@ export async function priceLines(
           continue;
         }
         colorName = named?.name ?? null;
+        // A named color with its own price (per-color price list) overrides the Custom price
+        if (named?.priceCentavos != null) price = named.priceCentavos;
         colorHex =
           named?.hex ?? customColorCode?.match(/#[0-9A-F]{6}/i)?.[0]?.toUpperCase() ?? null;
       }

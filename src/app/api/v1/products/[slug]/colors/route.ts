@@ -33,13 +33,14 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/v1/products
     if (!product.hasColorSwatches) {
       return apiError(422, "invalid", "This product has no color options.");
     }
-    const { name, hex, isActive, sortOrder } = parsed.data;
+    const { name, hex, isActive, sortOrder, priceCentavos } = parsed.data;
     await db.productColor.upsert({
       where: { productId_name: { productId: product.id, name } },
       create: {
         productId: product.id,
         name,
         hex: hex.toUpperCase(),
+        priceCentavos: priceCentavos ?? null,
         isActive,
         sortOrder: sortOrder ?? 999,
       },
@@ -47,6 +48,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/v1/products
         hex: hex.toUpperCase(),
         isActive,
         ...(sortOrder !== undefined ? { sortOrder } : {}),
+        ...(priceCentavos !== undefined ? { priceCentavos } : {}),
       },
     });
     refreshCatalog(slug);

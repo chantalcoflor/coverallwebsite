@@ -107,6 +107,8 @@ export const colorUpsertSchema = z
   .object({
     name: z.string().trim().min(2).max(60),
     hex: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Use a hex color like #1F4656"),
+    /** Own price for this color in centavos; null → the Custom Color variant price */
+    priceCentavos: z.number().int().min(0).max(100_000_000).nullable().optional(),
     isActive: z.boolean().default(true),
     sortOrder: z.number().int().min(0).max(1000).optional(),
   })

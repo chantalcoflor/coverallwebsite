@@ -3,9 +3,40 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { buildVariants, productSlug, skuBase, slugify } from "../../prisma/data/build";
+import { buildColors, buildVariants, productSlug, skuBase, slugify } from "../../prisma/data/build";
 import { categories, colorHex, paintSystems, products } from "../../src/data/catalog";
 import { technicalDataSheets } from "../../src/data/technical-data-sheets";
+
+/**
+ * Per-color prices from the Nov 2026 price list (main table), transcribed independently.
+ * White / Black are the White / Black variant prices; others are named Custom colors.
+ */
+const COLOR_PRICES: Record<string, Record<string, number>> = {
+  "C-LX01": { White: 550, Green: 550, Orange: 700, Red: 980 },
+  "C-LX02": {
+    White: 800,
+    Cream: 800,
+    Brown: 800,
+    Yellow: 850,
+    Green: 1000,
+    Ivory: 1000,
+    Blue: 1000,
+    Rosiana: 1000,
+    Red: 1000,
+  },
+  "C-RP100": {
+    "Spanish Red": 750,
+    Green: 750,
+    "Off White": 750,
+    Blue: 820,
+    Black: 860,
+    White: 900,
+    "Cream Surprise": 900,
+    Yellow: 950,
+    Red: 1100,
+  },
+};
+COLOR_PRICES["C-LX03"] = COLOR_PRICES["C-LX02"]!;
 
 /**
  * The client's "UPDATED PRICE LIST (as of September 1, 2026)", transcribed independently
@@ -30,7 +61,7 @@ const PRICE_LIST: [string, number | [number, number] | null, string, boolean][] 
   ["C-SLE", 2100, "gal", true],
   ["C-TLE FG", 2500, "gal", true],
   ["C-T150", 950, "gal", true],
-  ["C-PU 202F", [1800, 2200], "gal", true],
+  ["C-PU 202F", 2200, "gal", true], // flat ₱2,200 from the Nov 2026 list
   ["C-PU 202M", 2250, "gal", true],
   ["C-PU 202W", 1600, "gal", true],
   ["C-CRB", 1600, "gal", true],
@@ -114,6 +145,33 @@ describe("catalog integrity", () => {
     for (const s of paintSystems)
       for (const step of s.steps) expect(codes.has(step.code), step.code).toBe(true);
   });
+});
+
+describe("per-color prices (Nov 2026 list)", () => {
+  for (const [code, list] of Object.entries(COLOR_PRICES)) {
+    it(code, () => {
+      const p = findProduct(code);
+      if (!p) throw new Error(code);
+      const variants = buildVariants(p);
+      const colors = buildColors(p, colorHex);
+      for (const [name, pesos] of Object.entries(list)) {
+        const got =
+          name === "White" || name === "Black"
+            ? variants.find((v) => v.name === name)?.priceCentavos
+            : colors.find((c) => c.name === name)?.priceCentavos;
+        expect(got, `${code} ${name}`).toBe(pesos * 100);
+      }
+      // Every named color on the site is on the list, and colors off the list pay the top price
+      expect(colors.map((c) => c.name).sort()).toEqual(
+        Object.keys(list)
+          .filter((n) => n !== "White" && n !== "Black")
+          .sort(),
+      );
+      expect(variants.find((v) => v.kind === "CUSTOM")?.priceCentavos).toBe(
+        Math.max(...Object.values(list)) * 100,
+      );
+    });
+  }
 });
 
 describe("buildVariants (range rule)", () => {

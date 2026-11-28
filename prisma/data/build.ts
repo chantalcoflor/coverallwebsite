@@ -40,7 +40,8 @@ export function skuBase(p: Pick<CatalogProduct, "code" | "name">): string {
 }
 
 /**
- * Swatch products -> WHITE, BLACK, CUSTOM. Range rule: White/Black = low end, Custom = high end.
+ * Swatch products -> WHITE, BLACK, CUSTOM. Range rule: White/Black = low end, Custom = high end;
+ * `colorPrices.White` / `colorPrices.Black` override the White / Black price.
  * Everything else -> a single STANDARD variant. Quote-only -> price null.
  */
 export function buildVariants(p: CatalogProduct): SeedVariant[] {
@@ -62,9 +63,25 @@ export function buildVariants(p: CatalogProduct): SeedVariant[] {
 
   const lowC = low === null ? null : toCentavos(low);
   const highC = high === null ? null : toCentavos(high);
+  const fixed = (name: "White" | "Black") => {
+    const own = p.colorPrices?.[name];
+    return lowC === null ? null : own !== undefined ? toCentavos(own) : lowC;
+  };
   return [
-    { kind: "WHITE", name: "White", sku: `${base}-WHT`, priceCentavos: lowC, sortOrder: 0 },
-    { kind: "BLACK", name: "Black", sku: `${base}-BLK`, priceCentavos: lowC, sortOrder: 1 },
+    {
+      kind: "WHITE",
+      name: "White",
+      sku: `${base}-WHT`,
+      priceCentavos: fixed("White"),
+      sortOrder: 0,
+    },
+    {
+      kind: "BLACK",
+      name: "Black",
+      sku: `${base}-BLK`,
+      priceCentavos: fixed("Black"),
+      sortOrder: 1,
+    },
     {
       kind: "CUSTOM",
       name: "Custom Color",
@@ -73,4 +90,27 @@ export function buildVariants(p: CatalogProduct): SeedVariant[] {
       sortOrder: 2,
     },
   ];
+}
+
+export interface SeedColor {
+  name: string;
+  hex: string;
+  /** null → the Custom Color variant price */
+  priceCentavos: number | null;
+  sortOrder: number;
+}
+
+/** Named factory colors with their own price (from `colorPrices`) when the list gives one. */
+export function buildColors(p: CatalogProduct, hexByName: Record<string, string>): SeedColor[] {
+  return (p.colors ?? []).map((name, i) => {
+    const hex = hexByName[name];
+    if (!hex) throw new Error(`No hex for color "${name}" (${p.code})`);
+    const own = p.colorPrices?.[name];
+    return {
+      name,
+      hex,
+      priceCentavos: p.price === null || own === undefined ? null : toCentavos(own),
+      sortOrder: i,
+    };
+  });
 }

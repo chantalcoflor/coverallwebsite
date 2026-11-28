@@ -218,15 +218,17 @@ model ProductVariant {
 
 /// Named factory colors offered under the "Custom Color" swatch.
 model ProductColor {
-  id        String   @id @default(cuid())
-  productId String
-  name      String // "Baguio Green"
+  id            String   @id @default(cuid())
+  productId     String
+  name          String // "Baguio Green"
   /// Approximate display hex for the preview tint. Editable in admin.
-  hex       String
-  isActive  Boolean  @default(true)
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  hex           String
+  /// Price for this named color (centavos). null → the product's Custom Color variant price.
+  priceCentavos Int?
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
