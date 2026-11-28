@@ -58,7 +58,7 @@ export function ProductVisual({
             style={{
               background: rainbow
                 ? rainbowBg
-                : `radial-gradient(ellipse at 50% 50%, color-mix(in srgb, ${tint} 60%, #ffffff) 0%, color-mix(in srgb, ${tint} 38%, #fbf8f4) 45%, color-mix(in srgb, ${tint} 14%, #f4ede4) 85%)`,
+                : `radial-gradient(ellipse at 50% 50%, color-mix(in srgb, ${tint} 78%, #ffffff) 0%, color-mix(in srgb, ${tint} 55%, #fbf8f4) 45%, color-mix(in srgb, ${tint} 28%, #f4ede4) 90%)`,
               opacity: rainbow ? 0.35 : 1,
             }}
           />
@@ -72,11 +72,16 @@ export function ProductVisual({
           className="object-contain p-[8%]"
         />
         {tint && (
+          // Paint sample card: the exact chosen color, unblended, like a color chip
           <span
             aria-hidden
-            className="absolute right-3 bottom-3 size-7 rounded-full shadow-soft ring-2 ring-white"
-            style={{ background: tint }}
-          />
+            className="absolute right-[4%] bottom-[4%] w-[24%] rounded-[12%] bg-white p-[1.5%] shadow-soft"
+          >
+            <span
+              className="block aspect-[4/3] rounded-[10%] ring-1 ring-black/10 ring-inset"
+              style={{ background: tint }}
+            />
+          </span>
         )}
       </div>
     );

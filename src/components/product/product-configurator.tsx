@@ -1,6 +1,6 @@
 "use client";
 
-import { Calculator, Check, Info, Palette, Pencil, ShoppingBag } from "lucide-react";
+import { Calculator, Check, Info, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { createContext, use, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -149,6 +149,15 @@ export function ProductGallery() {
   );
 }
 
+/** True when white text/icons read better than dark on this hex. */
+function isDark(hex: string): boolean {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return false;
+  const n = parseInt(m[1]!, 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return (r * 299 + g * 587 + b * 114) / 1000 < 140;
+}
+
 /* ── Right column: color choice (picker + code/notes open in a pop-up) ───── */
 
 export function ColorChooser() {
@@ -168,6 +177,7 @@ function SwatchPicker() {
     setColorCode,
     pickedHex,
     setPickedHex,
+    tint,
   } = useConfigurator();
   const panelId = useId();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -178,15 +188,18 @@ function SwatchPicker() {
     {
       kind: "CUSTOM",
       label: "Custom color",
+      // Shows the buyer's chosen color once picked; a rainbow until then
       style: {
         background:
-          "conic-gradient(from 180deg, #e63946, #ff9933, #f4d35e, #2a9d8f, #3a6ea5, #7b2cbf, #e63946)",
+          kind === "CUSTOM" && tint
+            ? tint
+            : "conic-gradient(from 180deg, #e63946, #ff9933, #f4d35e, #2a9d8f, #3a6ea5, #7b2cbf, #e63946)",
       },
     },
   ];
   const selectedLabel =
     kind === "CUSTOM"
-      ? namedColor || pickedHex || colorCode.trim() || "Custom — choose a color"
+      ? namedColor || pickedHex || colorCode.trim() || "Custom — pick a color"
       : kind
         ? FIXED[kind].name
         : null;
@@ -220,8 +233,8 @@ function SwatchPicker() {
                 aria-checked={checked}
                 onClick={() => {
                   setKind(o.kind);
-                  // No factory colors to choose from: go straight to the picker pop-up
-                  if (o.kind === "CUSTOM" && product.colors.length === 0) setPickerOpen(true);
+                  // Custom color: open the picker pop-up straight away (and again to change it)
+                  if (o.kind === "CUSTOM") setPickerOpen(true);
                 }}
                 className={cn(
                   "group flex items-center gap-2.5 rounded-full border bg-white py-1.5 pr-4 pl-1.5 text-sm font-medium transition-all",
@@ -239,7 +252,9 @@ function SwatchPicker() {
                     <Check
                       className={cn(
                         "absolute inset-0 m-auto size-4",
-                        o.kind === "BLACK" ? "text-white" : "text-ink-950",
+                        o.kind === "BLACK" || (o.kind === "CUSTOM" && tint && isDark(tint))
+                          ? "text-white"
+                          : "text-ink-950",
                       )}
                     />
                   )}
@@ -250,94 +265,47 @@ function SwatchPicker() {
           })}
       </div>
 
-      {kind === "CUSTOM" && (
-        <div className="mt-5 space-y-4 rounded-xl bg-sand-100/70 p-4">
-          {product.colors.length > 0 && (
-            <fieldset>
-              <legend className="text-xs font-semibold tracking-wide text-ink-800 uppercase">
-                Factory colors
-                {namedColor && (
-                  <span className="ml-2 font-normal tracking-normal text-ink-950 normal-case">
-                    {namedColor}
-                  </span>
-                )}
-              </legend>
-              <div
-                role="radiogroup"
-                aria-label="Factory colors"
-                className="mt-2 flex flex-wrap gap-2"
-              >
-                {product.colors.map((c) => {
-                  const on = namedColor === c.name;
-                  return (
-                    <button
-                      key={c.name}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      aria-label={c.name}
-                      title={c.name}
-                      onClick={() => {
-                        setNamedColor(on ? "" : c.name);
-                        setPickedHex(null);
-                      }}
-                      className={cn(
-                        "size-9 rounded-lg ring-1 ring-black/15 transition-transform ring-inset hover:scale-110",
-                        on && "ring-2 ring-orange-500 ring-offset-2 ring-offset-sand-100",
-                      )}
-                      style={{ background: c.hex }}
-                    />
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
-
-          {/* Summary of the picked color / code, with a button that opens the pop-up */}
-          <div className="flex flex-wrap items-center gap-3">
-            {(pickedHex || colorCode.trim()) && (
-              <p className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink-950">
-                {pickedHex && (
-                  <span
-                    aria-hidden
-                    className="size-7 shrink-0 rounded-md ring-1 ring-black/15 ring-inset"
-                    style={{ background: pickedHex }}
-                  />
-                )}
-                <span className="truncate">
-                  {[pickedHex, colorCode.trim()].filter(Boolean).join(" · ")}
-                </span>
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => setPickerOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink-950 ring-1 ring-ink-950/20 transition-colors hover:ring-ink-950 focus-visible:ring-3 focus-visible:ring-orange-500/40 focus-visible:outline-none"
-            >
-              {pickedHex || colorCode.trim() ? (
-                <>
-                  <Pencil className="size-4" aria-hidden /> Change color or notes
-                </>
-              ) : (
-                <>
-                  <Palette className="size-4" aria-hidden />
-                  {product.colors.length > 0
-                    ? "Pick any color or enter a code"
-                    : "Pick a color or enter a code"}
-                </>
-              )}
-            </button>
+      {/* The buyer's chosen custom color, shown as a large swatch (the product image is tinted too) */}
+      {kind === "CUSTOM" && (pickedHex || colorCode.trim()) && (
+        <div className="mt-4 flex items-center gap-3 rounded-xl bg-sand-100/70 p-3">
+          <span
+            aria-hidden
+            className="h-12 w-16 shrink-0 rounded-lg ring-1 ring-black/15 ring-inset"
+            style={{
+              background:
+                pickedHex ?? "repeating-linear-gradient(45deg, #e9dfd3 0 6px, #fbf8f3 6px 12px)",
+            }}
+          />
+          <div className="min-w-0 text-sm">
+            <p className="font-semibold text-ink-950">Your color</p>
+            <p className="truncate text-ink-800">
+              {[pickedHex, colorCode.trim()].filter(Boolean).join(" · ")}
+            </p>
           </div>
         </div>
       )}
 
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto rounded-2xl bg-white p-6 sm:max-w-md">
-          <div>
-            <DialogTitle className="text-lg font-bold text-ink-950">Custom color</DialogTitle>
-            <DialogDescription className="mt-1 text-ink-800">
-              Pick any color, enter a color code, or both.
-            </DialogDescription>
+          <div className="flex items-center gap-4 pr-6">
+            {/* Live demo: the can is tinted with the color as it is picked */}
+            <div className="w-24 shrink-0 overflow-hidden rounded-xl border border-sand-200 bg-white">
+              <ProductVisual
+                code={product.code}
+                name={product.name}
+                unit={product.unit}
+                imageUrl={product.imageUrl}
+                tint={pickedHex}
+                rainbow={!pickedHex}
+                className="aspect-square"
+              />
+            </div>
+            <div>
+              <DialogTitle className="text-lg font-bold text-ink-950">Custom color</DialogTitle>
+              <DialogDescription className="mt-1 text-ink-800">
+                Pick any color, enter a color code, or both. The can shows a preview.
+              </DialogDescription>
+            </div>
           </div>
           <div>
             <p className="text-xs font-semibold tracking-wide text-ink-800 uppercase">
@@ -509,7 +477,7 @@ export function PurchasePanel() {
         !colorReady && (
           <p id="color-required" className="mt-3 text-sm font-medium text-orange-700">
             {kind === "CUSTOM"
-              ? "Choose a factory color, pick a color, or enter a color code."
+              ? "Pick a color or enter a color code — tap Custom color."
               : "Choose a color above."}
           </p>
         )
