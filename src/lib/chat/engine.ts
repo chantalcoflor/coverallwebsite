@@ -123,7 +123,7 @@ const RE = {
     /^(hi+|hello|hey|good (morning|afternoon|evening|day)|magandang (umaga|hapon|gabi)|kumusta|musta|yo)\b[\s!.?]*$/,
   thanks: /^(thanks?|thank you|salamat|ty|ok(ay)?|great|nice|got it)\b[\s!.?]*/,
   human:
-    /\b(human|real person|agent|staff|someone|talk to|speak to|call (you|u)|contact|phone|number|email|e-mail|viber|messenger|hotline|landline|mobile)\b/,
+    /\b(human|real person|agent|staff|someone|talk to|speak to|call (you|u)|contact|phone|number|email|e-mail|viber|whatsapp|messenger|hotline|landline|mobile)\b/,
   deliveryTime:
     /\b(how long|how many days|when (will|can|would)|lead ?time|delivery (time|date|schedule)|arriv|eta|ilang araw|kailan|gaano katagal|turnaround|how soon|ready by|processing time)\b/,
   price: /\b(price|prices|cost|costs|how much|magkano|presyo|halaga|rate|per gallon|per pail)\b/,
@@ -439,7 +439,7 @@ export function answer(question: string, k: ChatKnowledge): ChatAnswer {
 
   if (has(q, RE.human))
     return {
-      text: `You can reach our team at ${k.contact.phones.join(" / ")} (landline), ${k.contact.mobiles.join(" / ")} (mobile) or ${k.contact.email}. Our plant is at ${k.contact.address}.`,
+      text: `You can reach our team at ${k.contact.phones.join(" / ")} (landline), ${k.contact.mobiles.join(" / ")} (mobile — call, text or WhatsApp) or ${k.contact.email}. Our plant is at ${k.contact.address}.`,
       links: contactLinks(k),
     };
 

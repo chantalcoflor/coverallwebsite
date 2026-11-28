@@ -1,10 +1,11 @@
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone, Smartphone } from "lucide-react";
 import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 
 import { legalNav, mainNav, secondaryNav } from "@/config/nav";
 import { site } from "@/config/site";
+import { whatsappUrl } from "@/lib/whatsapp";
 import { CookieSettingsButton } from "@/components/site/tracking";
 import { companyProfile } from "@/data/company-profile";
 
@@ -50,11 +51,33 @@ export function SiteFooter() {
             <li className="flex gap-3">
               <Phone className="mt-0.5 size-4 shrink-0 text-orange-400" aria-hidden />
               <span className="flex flex-col gap-1">
-                {[...site.contact.telephones, ...site.contact.mobiles].map((p) => (
+                {site.contact.telephones.map((p) => (
                   <a key={p.e164} href={`tel:${p.e164}`} className="hover:text-white">
                     {p.display}
                   </a>
                 ))}
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <Smartphone className="mt-0.5 size-4 shrink-0 text-orange-400" aria-hidden />
+              <span className="flex flex-col gap-1">
+                {site.contact.mobiles.map((p) => (
+                  <span key={p.e164} className="flex flex-wrap items-center gap-x-2">
+                    <a href={`tel:${p.e164}`} className="hover:text-white">
+                      {p.display}
+                    </a>
+                    <a
+                      href={whatsappUrl(p.e164)}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={`WhatsApp ${p.display}`}
+                      className="text-xs font-semibold text-[#4ade80] hover:underline"
+                    >
+                      WhatsApp
+                    </a>
+                  </span>
+                ))}
+                <span className="text-xs text-ink-300">Call, text or WhatsApp</span>
               </span>
             </li>
             <li className="flex gap-3">

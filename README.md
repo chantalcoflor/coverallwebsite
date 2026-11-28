@@ -88,7 +88,8 @@ links redirect here.)
 ### Company details shown on the site
 
 CPPMI Bldg 1, Coverall Compound, Brgy. Calubcob, Naic, Cavite 4100 · Landlines (02) 8664-8860,
-(02) 8475-4440 · Mobiles +63 917 362 4701, +63 916 679 4418, +63 947 576 8450 ·
+(02) 8475-4440 · Mobiles (call, text or WhatsApp) +63 917 362 4701, +63 916 679 4418,
++63 927 028 1522 ·
 coverall.incorporated@gmail.com · Monday to Saturday, 7:00 AM – 4:00 PM. Single source:
 `src/config/site.ts`.
 

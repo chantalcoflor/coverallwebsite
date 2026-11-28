@@ -34,10 +34,11 @@ export const site = {
       { display: "(02) 8664-8860", e164: "+63286648860" },
       { display: "(02) 8475-4440", e164: "+63284754440" },
     ],
+    /** All mobiles take calls, texts and WhatsApp. */
     mobiles: [
       { display: "+63 917 362 4701", e164: "+639173624701" },
       { display: "+63 916 679 4418", e164: "+639166794418" },
-      { display: "+63 947 576 8450", e164: "+639475768450" },
+      { display: "+63 927 028 1522", e164: "+639270281522" },
     ],
     email: "coverall.incorporated@gmail.com",
   },

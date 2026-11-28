@@ -1,12 +1,13 @@
 "use client";
 
-import { Bot, Mail, MessageCircle, Phone, Send, X } from "lucide-react";
+import { Bot, Mail, MessageCircle, Phone, Send, Smartphone, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { site } from "@/config/site";
 import type { ChatAnswer, ChatLink } from "@/lib/chat/engine";
 import { cn } from "@/lib/utils";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 interface Message {
   from: "bot" | "user";
@@ -253,6 +254,16 @@ export function ChatButtons() {
                 <Phone className="size-3.5 text-orange-700" aria-hidden /> Call{" "}
                 {site.contact.telephone.display}
               </a>
+              {site.contact.mobiles[0] && (
+                <a
+                  href={whatsappUrl(site.contact.mobiles[0].e164)}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-1 font-semibold text-ink-950 underline-offset-2 hover:underline"
+                >
+                  <Smartphone className="size-3.5 text-orange-700" aria-hidden /> WhatsApp
+                </a>
+              )}
               <Link
                 href="/contact#message"
                 onClick={() => setOpen(false)}

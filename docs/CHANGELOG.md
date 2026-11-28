@@ -1,5 +1,13 @@
 # Changelog
 
+## Mobile numbers and WhatsApp (2026-11-29)
+
+- Replaced mobile +63 947 576 8450 with **+63 927 028 1522**.
+- All mobiles take **calls, texts and WhatsApp**: the contact sidebar (every form page and
+  Contact) and the footer list landlines and mobiles separately, each mobile with a WhatsApp link
+  (`wa.me`, new helper `src/lib/whatsapp.ts`); the chat window's "talk to us" footer adds
+  WhatsApp; the chatbot mentions WhatsApp and recognises "whatsapp", "text", "sms".
+
 ## Payment methods: GCash, bank-to-bank transfer, cash on delivery (2026-11-28)
 
 - Checkout now offers exactly **GCash**, **Bank-to-bank transfer** and **Cash on delivery**
