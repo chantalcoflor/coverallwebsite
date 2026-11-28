@@ -183,12 +183,12 @@ export default function HomePage() {
           <div className="relative">
             <div className="relative aspect-[5/4] overflow-hidden rounded-3xl ring-1 ring-white/10">
               <Image
-                src="/images/hero-rooftop-ducts.jpg"
+                src="/images/hero-rooftop-ducts-focus.jpg"
                 alt="Rooftop air-conditioning ducts coated by CPPMI crews"
                 fill
                 priority
                 sizes="(min-width: 1024px) 45vw, 100vw"
-                className="object-cover object-[50%_96%]"
+                className="object-cover"
               />
               <div
                 aria-hidden
@@ -198,7 +198,7 @@ export default function HomePage() {
                 Rooftop ducts coated by our crews — the kind of job COVERALL products are made for.
               </p>
             </div>
-            <div className="absolute -bottom-6 -left-3 w-32 drop-shadow-2xl sm:-left-6 sm:w-44">
+            <div className="absolute -top-6 -right-3 w-28 drop-shadow-2xl sm:-right-6 sm:w-36">
               <Image
                 src="/images/products/c-rp100-roofing-paint.webp"
                 alt="COVERALL RP100 Roofing Paint can"
