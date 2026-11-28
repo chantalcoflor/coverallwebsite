@@ -50,6 +50,9 @@ reach CPPMI by email and reach the CRM/HRIS through a signed webhook and the `/a
   contacts and office hours. If it doesn't know, it says so and offers email / call / message.
   Delivery-time questions get the standard answer (depends on weather, order quantity and
   production). No AI service and nothing stored.
+- **Home page** — search-first hero with a **before/after slider** of a real job (AHU room at
+  Vista Mall Bataan), best sellers, shop by project, the agent program, the family story and
+  ordering steps.
 - **Company pages** — about (story, mission, vision, company profile PDF), services, projects
   and clients, FAQ, contact (map, landlines, mobiles, email, hours), legal pages (privacy, terms
   of sale, delivery and returns).
@@ -308,7 +311,6 @@ Search the code for `TODO` for the full list.
       the newer sheets (the calculator stays hidden until set).
 - [ ] **Color swatches** — check on-screen shades (e.g. Cream, Rosiana) against color cards;
       confirm whether Black is sold for Flat/Semi-Gloss/Gloss Latex (no Black price on the list).
-- [ ] **Home page photo** — AHU before/after photos to replace the rooftop-duct hero.
 - [ ] **Family story** on the home page ("Hi, we're Coverall") in the family's own words.
 - [ ] **Legal pages** (privacy, terms, delivery & returns) — drafts for review.
 - [ ] **Cloudflare Turnstile** keys; **GA4 / Meta Pixel** IDs (optional).

@@ -17,6 +17,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ProductCard } from "@/components/product/product-card";
+import { BeforeAfter } from "@/components/site/before-after";
 import { site } from "@/config/site";
 import { categories } from "@/data/catalog";
 import { companyProfile } from "@/data/company-profile";
@@ -208,23 +209,23 @@ export default function HomePage() {
           </div>
 
           <div className="relative">
-            <div className="relative aspect-[5/4] overflow-hidden rounded-3xl ring-1 ring-white/10">
-              <Image
-                src="/images/hero-rooftop-ducts-focus.jpg"
-                alt="Rooftop air-conditioning ducts coated by CPPMI crews"
-                fill
+            <figure>
+              <BeforeAfter
                 priority
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                className="object-cover"
+                className="aspect-[5/4] rounded-3xl ring-1 ring-white/10"
+                before={{
+                  src: "/images/ahu-room-before.jpg",
+                  alt: "AHU room on a mall rooftop before repainting: weathered grey walls with white patch repairs",
+                }}
+                after={{
+                  src: "/images/ahu-room-after.jpg",
+                  alt: "The same AHU room after our crews repainted it: clean, even grey finish",
+                }}
               />
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent"
-              />
-              <p className="absolute right-4 bottom-4 hidden max-w-[60%] text-right text-sm text-white/90 sm:block">
-                Rooftop ducts coated by our crews — the kind of job COVERALL products are made for.
-              </p>
-            </div>
+              <figcaption className="mt-3 text-sm text-ink-200">
+                AHU room at Vista Mall Bataan, before and after our crews — drag to compare.
+              </figcaption>
+            </figure>
             <div className="absolute -top-6 -right-3 w-28 drop-shadow-2xl sm:-right-6 sm:w-36">
               <Image
                 src="/images/products/c-rp100-roofing-paint.webp"

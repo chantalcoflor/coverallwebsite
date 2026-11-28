@@ -1,5 +1,14 @@
 # Changelog
 
+## Home hero: AHU room before / after (2026-11-28)
+
+- The rooftop-duct photo in the home hero is replaced by a **before/after slider** of the AHU
+  room at Vista Mall Bataan (client photos `20230516_154008.jpg` and `20230619_071013.jpg`
+  from the Bataan site pictures, resized to 1600 px, orientation fixed). Drag the divider or
+  use the arrow keys (native range input, labelled for screen readers).
+- New component `src/components/site/before-after.tsx`; unused `hero-rooftop-ducts-focus.jpg`
+  removed (the original duct photo is still used on About / Projects and for link previews).
+
 ## Full-site QA, "Message us" assistant, clear email subjects (2026-11-28)
 
 **Site-wide check.** A browser robot visited all 167 pages (every product, category filter and
