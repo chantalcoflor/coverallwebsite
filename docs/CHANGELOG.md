@@ -19,6 +19,7 @@ home, shop search/filters/sort, product colors and pop-up, coverage calculator, 
 and page, full checkout (validation, back, delivery fee, review, place order), order page (PDF,
 proof of payment), all four forms (empty + real submission), FAQ, data sheets, 404, redirects,
 sitemap. All pass. Bugs found and fixed:
+
 - **Checkout "Back" did nothing** after a failed "Continue": the field losing focus removed an
   error message, the layout shifted mid-click and the click missed. Step buttons now keep focus.
 - **"Cookie settings" footer button did nothing** when no analytics IDs are set (there is no

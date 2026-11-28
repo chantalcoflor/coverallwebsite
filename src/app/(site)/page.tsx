@@ -230,7 +230,7 @@ export default function HomePage() {
             {/* The topcoat used on this AHU room — links to the product */}
             <Link
               href="/shop/c-lx02-semi-gloss-latex"
-              className="absolute -top-6 -right-3 w-28 drop-shadow-2xl transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-500/60 sm:-right-6 sm:w-36"
+              className="absolute -top-6 -right-3 w-28 drop-shadow-2xl transition-transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-orange-500/60 focus-visible:outline-none sm:-right-6 sm:w-36"
             >
               <Image
                 src="/images/products/c-lx02-semi-gloss-latex.webp"
