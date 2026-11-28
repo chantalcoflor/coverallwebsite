@@ -93,7 +93,7 @@ test("key pages render, fit the screen and link together", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await expectNoHorizontalOverflow(page, path);
   }
-  for (const path of ["/shop", "/basket", "/checkout", "/request-quote", "/dealers"]) {
+  for (const path of ["/shop", "/basket", "/checkout", "/request-quote", "/agents"]) {
     await page.goto(path);
     await expectNoHorizontalOverflow(page, path);
   }

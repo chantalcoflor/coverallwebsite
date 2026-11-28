@@ -296,7 +296,7 @@ export interface LeadForEmail {
 const LEAD_TITLES: Record<LeadForEmail["type"], string> = {
   SITE_INSPECTION: "Site inspection request",
   QUOTATION: "Quotation request",
-  DEALER_APPLICATION: "Dealer application",
+  DEALER_APPLICATION: "Agent application",
   CONTACT: "Contact message",
 };
 
@@ -338,7 +338,8 @@ const ACK: Record<LeadForEmail["type"], string> = {
   SITE_INSPECTION:
     "Our team will call or email you within one business day to schedule your free site inspection.",
   QUOTATION: "Our sales team will email your quotation, usually within one business day.",
-  DEALER_APPLICATION: "Our sales team will review your application and contact you.",
+  DEALER_APPLICATION:
+    "Welcome to the COVERALL Agent Program. Our team will call you to walk you through referrals and commissions.",
   CONTACT: "We usually reply within one business day.",
 };
 

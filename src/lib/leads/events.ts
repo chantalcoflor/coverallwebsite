@@ -58,14 +58,14 @@ export async function onLeadCreated(leadId: string): Promise<void> {
     if (lead.dealerApplication) {
       const d = lead.dealerApplication;
       details.push(
-        ["Business", `${d.businessName} (${d.businessType ?? "—"})`],
-        ["Business address", d.businessAddress],
+        ["Applicant", `${d.businessName} (${d.businessType ?? "—"})`],
+        ["Based in", d.businessAddress],
       );
       if (d.tin) details.push(["TIN", d.tin]);
       if (d.yearsInBusiness !== null)
-        details.push(["Years in business", String(d.yearsInBusiness)]);
-      if (d.areasCovered) details.push(["Areas served", d.areasCovered]);
-      if (d.estMonthlyVolume) details.push(["Est. monthly volume", d.estMonthlyVolume]);
+        details.push(["Years of experience", String(d.yearsInBusiness)]);
+      if (d.areasCovered) details.push(["Areas covered", d.areasCovered]);
+      if (d.estMonthlyVolume) details.push(["Projects per month", d.estMonthlyVolume]);
     }
 
     const data: LeadForEmail = {

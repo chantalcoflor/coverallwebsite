@@ -75,12 +75,13 @@ const faqs: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
-    q: "Can I become a dealer?",
+    q: "Can I become a COVERALL agent?",
     a: (
       <>
-        Hardware stores, contractors and distributors can{" "}
-        <Link href="/dealers" className="font-semibold text-teal-700 underline">
-          apply to be a COVERALL dealer
+        Yes — it&apos;s free to join. Refer waterproofing projects to us and earn a commission on
+        every job that goes ahead; our crews handle the inspection, quotation and application.{" "}
+        <Link href="/agents" className="font-semibold text-teal-700 underline">
+          Apply to become an agent
         </Link>
         .
       </>

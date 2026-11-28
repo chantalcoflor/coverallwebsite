@@ -11,7 +11,7 @@ export const mainNav = [
 export const secondaryNav = [
   { href: "/technical-data-sheets", label: "Technical Data Sheets" },
   { href: "/request-quote", label: "Request a Quote" },
-  { href: "/dealers", label: "Become a Dealer" },
+  { href: "/agents", label: "Become an Agent" },
   { href: "/faq", label: "FAQ" },
 ] as const;
 

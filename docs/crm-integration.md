@@ -37,7 +37,7 @@ works).
 | `order.payment_proof_uploaded` | Customer uploads a bank-transfer proof                                     | `{ "order": Order }` |
 | `lead.inspection_requested`    | "Book free inspection" form                                                | `{ "lead": Lead }`   |
 | `lead.quote_requested`         | "Request a quote" form                                                     | `{ "lead": Lead }`   |
-| `lead.dealer_applied`          | Dealer application form                                                    | `{ "lead": Lead }`   |
+| `lead.dealer_applied`          | "Become an Agent" form (/agents; formerly the dealer form)                 | `{ "lead": Lead }`   |
 | `lead.contact_received`        | Contact form                                                               | `{ "lead": Lead }`   |
 
 Status changes made **through the API** are not echoed back as webhooks (the CRM already
@@ -425,6 +425,13 @@ re-queues FAILED rows (all of that type when `ids` is omitted) and sends them im
   is `null` for "other / not listed" items.
 - `dealerApplication`: `{ businessName, businessType, businessAddress, tin, yearsInBusiness,
 areasCovered, estMonthlyVolume }`.
+  Since 2026-11-28 this carries **"Become an Agent"** applications (people who refer waterproofing
+  projects for a commission). Names are unchanged for compatibility; meaning of the fields:
+  `businessName` = company name, or the applicant's own name when they apply as an individual;
+  `businessType` = one of "Freelance / sales agent", "Contractor / applicator", "Architect /
+  engineer", "Property or building manager", "Hardware / paint store", "Other";
+  `businessAddress` = city/town they're based in; `yearsInBusiness` = years of experience;
+  `estMonthlyVolume` = projects they could refer per month.
 
 ---
 

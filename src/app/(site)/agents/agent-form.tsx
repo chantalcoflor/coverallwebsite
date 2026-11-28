@@ -11,11 +11,11 @@ import {
   Turnstile,
   useLeadForm,
 } from "@/components/forms/form-kit";
-import { BUSINESS_TYPES, dealerSchema } from "@/lib/forms/schemas";
+import { AGENT_TYPES, dealerSchema } from "@/lib/forms/schemas";
 
 import { submitDealer } from "../_actions/leads";
 
-export function DealerForm() {
+export function AgentForm() {
   const { form, status, onSubmit, formRef } = useLeadForm({
     schema: dealerSchema,
     action: submitDealer,
@@ -37,9 +37,9 @@ export function DealerForm() {
 
   if (status.state === "done") {
     return (
-      <SuccessPanel reference={status.reference} title="Application received">
-        Thank you for your interest in carrying COVERALL. Our sales team will review your
-        application and contact you.
+      <SuccessPanel reference={status.reference} title="Welcome aboard — application received">
+        Thank you for joining the COVERALL Agent Program. Our team will call you to walk you through
+        how referrals and commissions work.
       </SuccessPanel>
     );
   }
@@ -53,56 +53,57 @@ export function DealerForm() {
     >
       <Honeypot />
       <fieldset className="space-y-5">
-        <legend className="text-lg font-bold text-ink-950">Business</legend>
+        <legend className="text-lg font-bold text-ink-950">About you</legend>
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField
-            form={form}
-            name="businessName"
-            label="Business name"
-            required
-            autoComplete="organization"
-          />
           <SelectField
             form={form}
             name="businessType"
-            label="Business type"
+            label="You are a…"
             required
-            options={BUSINESS_TYPES}
+            options={AGENT_TYPES}
+          />
+          <TextField
+            form={form}
+            name="businessName"
+            label="Company / business name"
+            placeholder="Leave blank if you're applying on your own"
+            autoComplete="organization"
           />
         </div>
         <TextField
           form={form}
           name="businessAddress"
-          label="Business address"
+          label="City / town you're based in"
+          placeholder="e.g. Naic, Cavite"
           required
-          autoComplete="street-address"
+          autoComplete="address-level2"
         />
         <div className="grid gap-5 sm:grid-cols-3">
           <TextField form={form} name="tin" label="TIN" />
           <TextField
             form={form}
             name="yearsInBusiness"
-            label="Years in business"
+            label="Years of experience"
             type="number"
             min={0}
           />
           <TextField
             form={form}
             name="estMonthlyVolume"
-            label="Est. monthly volume"
-            placeholder="e.g. 50 gallons"
+            label="Projects you could refer a month"
+            placeholder="e.g. 2–3 roofs"
           />
         </div>
         <TextField
           form={form}
           name="areasCovered"
-          label="Areas you serve"
+          label="Areas you cover"
           placeholder="e.g. Cavite, Batangas, Laguna"
         />
       </fieldset>
 
       <fieldset className="space-y-5">
-        <legend className="text-lg font-bold text-ink-950">Contact person</legend>
+        <legend className="text-lg font-bold text-ink-950">How we reach you</legend>
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField form={form} name="name" label="Full name" required autoComplete="name" />
           <TextField
@@ -123,17 +124,18 @@ export function DealerForm() {
             className="sm:col-span-2"
           />
         </div>
-        <TextAreaField form={form} name="message" label="Anything else?" rows={4} />
+        <TextAreaField
+          form={form}
+          name="message"
+          label="Any projects you already have in mind?"
+          rows={4}
+        />
       </fieldset>
 
       <div className="space-y-5 border-t border-sand-100 pt-6">
         <ConsentField form={form} />
         <Turnstile />
-        <SubmitRow
-          pending={form.formState.isSubmitting}
-          status={status}
-          label="Submit application"
-        />
+        <SubmitRow pending={form.formState.isSubmitting} status={status} label="Become an Agent" />
       </div>
     </form>
   );

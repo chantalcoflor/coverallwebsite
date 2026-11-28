@@ -60,7 +60,7 @@ public/docs/tds/         32 technical data sheets (PDF)
 public/docs/company/     company profile (PDF)
 public/images/products/  product photos (label-wrapped cans, generated — see below)
 src/app/(site)/          public pages: home, shop, product, paint systems, services, projects,
-                         about, FAQ, contact, book inspection, request quote, dealers, legal
+                         about, FAQ, contact, book inspection, request quote, agents, legal
 src/app/(site)/_actions/ server actions for the inquiry forms (leads)
 src/components/          site chrome, product (card, visual, configurator, color picker),
                          cart (drawer, button), forms (form kit), ui (shadcn primitives)
@@ -216,7 +216,7 @@ order, on the order page) and `generate_lead` (inquiry forms).
 
 ## Inquiry forms
 
-Book inspection, request a quote, dealer application and contact all create a `Lead` with a
+Book inspection, request a quote, agent application and contact all create a `Lead` with a
 reference number. Every form has a honeypot, a per-IP rate limit (5 per 10 minutes, stored
 hashed), optional Cloudflare Turnstile (`TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY`)
 and RA 10173 consent. Uploads: JPG/PNG/WebP/PDF, ≤ 5 MB, ≤ 5 files, type checked from the file

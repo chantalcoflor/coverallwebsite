@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
+  async redirects() {
+    // The dealer program became the agent program.
+    return [{ source: "/dealers", destination: "/agents", permanent: true }];
+  },
   async headers() {
     return [
       {

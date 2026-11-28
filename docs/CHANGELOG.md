@@ -1,5 +1,19 @@
 # Changelog
 
+## Agent program replaces the dealer program (2026-11-28)
+
+- **"Become an Agent"** replaces "Become a Dealer" everywhere (footer, FAQ, emails). The page
+  moved to `/agents`; `/dealers` redirects there permanently.
+- **New home page section** ("Bring us waterproofing projects. Earn on every job.") between
+  "Shop by project" and "Hi, we're Coverall": perks, three steps and a "Become an Agent"
+  button. All text measured at ≥ 6:1 contrast (body text ≥ 12:1).
+- **Agent form** suits individuals: business name optional (the applicant's name is used),
+  "You are a…" options, city/town instead of business address, projects per month.
+- CRM contract unchanged: still a `DEALER_APPLICATION` lead / `lead.dealer_applied` event;
+  field meanings documented in `docs/crm-integration.md`.
+- `TODO: client to confirm agent commission terms and perks.`
+- Home hero photo cropped to the rooftop ducts; RP100 can moved off the ducts.
+
 ## Revert to the navy + teal design (2026-11-27)
 
 - **Palette and home page reverted** to the version before the white + charcoal redesign, at

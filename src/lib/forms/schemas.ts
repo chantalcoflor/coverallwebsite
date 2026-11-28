@@ -72,18 +72,22 @@ export const quoteSchema = z.object({
 });
 export type QuoteInput = z.input<typeof quoteSchema>;
 
-export const BUSINESS_TYPES = [
+/** "Become an Agent" applicants. Stored as a DEALER_APPLICATION lead (CRM contract unchanged). */
+export const AGENT_TYPES = [
+  "Freelance / sales agent",
+  "Contractor / applicator",
+  "Architect / engineer",
+  "Property or building manager",
   "Hardware / paint store",
-  "Contractor",
-  "Distributor",
   "Other",
 ] as const;
 
 export const dealerSchema = z.object({
   ...contactFields,
-  businessName: text(160).min(2, "Enter your business name"),
-  businessType: z.enum(BUSINESS_TYPES, { error: "Choose your business type" }),
-  businessAddress: text(300).min(5, "Enter your business address"),
+  /** Optional for individual agents; the applicant's own name is used when blank. */
+  businessName: optionalText(160),
+  businessType: z.enum(AGENT_TYPES, { error: "Choose what best describes you" }),
+  businessAddress: text(300).min(3, "Enter the city or town you're based in"),
   tin: optionalText(30),
   yearsInBusiness: z
     .union([z.literal(""), z.coerce.number().int().min(0).max(200)])

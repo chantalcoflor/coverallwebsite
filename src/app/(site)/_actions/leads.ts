@@ -195,6 +195,8 @@ export async function submitDealer(formData: FormData): Promise<FormResult> {
   const g = await guard("DEALER_APPLICATION", dealerSchema, formData);
   if (!g.ok) return g.result;
   const d = g.data;
+  // Agent applications: many agents are individuals, so the business name is optional.
+  const businessName = d.businessName ?? d.name;
   return saveLead(
     "DEALER_APPLICATION",
     { ...d, company: d.businessName },
@@ -203,7 +205,7 @@ export async function submitDealer(formData: FormData): Promise<FormResult> {
       tx.dealerApplication.create({
         data: {
           leadId,
-          businessName: d.businessName,
+          businessName,
           businessType: d.businessType,
           businessAddress: d.businessAddress,
           tin: d.tin ?? null,

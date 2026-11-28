@@ -2,12 +2,16 @@ import {
   ArrowRight,
   BadgeCheck,
   CreditCard,
+  GraduationCap,
+  HandCoins,
   MessageCircle,
   Phone,
   Search,
   ShoppingBag,
   Store,
   Truck,
+  Wallet,
+  Wrench,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,6 +26,29 @@ import { getFeaturedProducts } from "@/lib/catalog";
  * Home page. Built to get a visitor to a product (or a free inspection) in one or two clicks:
  * search-first hero → best sellers with prices → shop by project → who we are → how to order.
  */
+
+// TODO: client to confirm agent commission terms and perks before launch.
+const agentPerks = [
+  { icon: HandCoins, title: "Commission per project", note: "Paid when the client pays" },
+  { icon: Wrench, title: "We do the technical work", note: "Inspection, quote and application" },
+  { icon: Wallet, title: "No capital needed", note: "Free to join, no stock to buy" },
+  { icon: GraduationCap, title: "Training & materials", note: "Product know-how and data sheets" },
+];
+
+const agentSteps = [
+  {
+    title: "Sign up — it's free",
+    body: "Tell us about yourself and the areas you cover. We'll call to walk you through it.",
+  },
+  {
+    title: "Refer a project",
+    body: "Send the client's details or a few site photos. We book a free site inspection.",
+  },
+  {
+    title: "Earn your commission",
+    body: "Our crews do the waterproofing. You're paid once the project is paid.",
+  },
+];
 
 const projects = [
   {
@@ -285,6 +312,78 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* ── Agent program: recruit agents who bring in waterproofing projects ── */}
+      {/* Contrast: ink-950/ink-800 on orange-50 ≥ 12:1; white on ink-950 ≈ 18:1;
+          ink-950 on orange-500 ≈ 5.9:1 (bold step numbers only). */}
+      <section id="agents" aria-labelledby="agents-title" className="bg-orange-50">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:px-8">
+          <div>
+            <p className="eyebrow text-ink-950">
+              <span aria-hidden className="size-2 rounded-full bg-orange-500" />
+              COVERALL Agent Program
+            </p>
+            <h2
+              id="agents-title"
+              className="mt-3 text-3xl leading-tight font-extrabold text-ink-950 sm:text-4xl"
+            >
+              Bring us waterproofing projects. Earn on every job.
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-800">
+              Know a leaking roof deck, a building that needs waterproofing or a water tank that
+              needs lining? Refer it to us. Our team inspects, quotes and does the work with
+              COVERALL products, and you earn a commission when the project goes ahead.
+            </p>
+            <ul className="mt-6 grid gap-x-6 gap-y-3 text-ink-950 sm:grid-cols-2">
+              {agentPerks.map(({ icon: Icon, title, note }) => (
+                <li key={title} className="flex gap-3">
+                  <Icon className="mt-0.5 size-5 shrink-0 text-orange-700" aria-hidden />
+                  <span>
+                    <span className="block font-bold">{title}</span>
+                    <span className="block text-sm text-ink-800">{note}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/agents"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-ink-950 px-6 font-semibold text-white transition-colors hover:bg-ink-800 focus-visible:ring-4 focus-visible:ring-orange-500/50 focus-visible:outline-none"
+              >
+                Become an Agent
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <a
+                href={`tel:${site.contact.telephone.e164}`}
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-ink-950 ring-1 ring-ink-950/25 transition-colors hover:ring-ink-950 focus-visible:ring-4 focus-visible:ring-orange-500/50 focus-visible:outline-none"
+              >
+                <Phone className="size-4" aria-hidden />
+                Ask us first: {site.contact.telephone.display}
+              </a>
+            </div>
+          </div>
+
+          <ol className="space-y-4 rounded-3xl bg-white p-6 shadow-soft ring-1 ring-orange-100 sm:p-8">
+            <li className="text-sm font-semibold tracking-wide text-ink-800 uppercase">
+              How it works
+            </li>
+            {agentSteps.map((s, i) => (
+              <li key={s.title} className="flex gap-4">
+                <span
+                  aria-hidden
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-orange-500 text-lg font-extrabold text-ink-950"
+                >
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-lg font-bold text-ink-950">{s.title}</h3>
+                  <p className="mt-0.5 text-ink-800">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
