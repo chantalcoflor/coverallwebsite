@@ -1,19 +1,98 @@
-# Coverall (CPPMI) Website
+# COVERALL — CPPMI Website
 
-Online store and inquiry gateway for **Coverall Preventive Products and Maintenance Inc.**
+Online store, inquiry gateway and product assistant for **Coverall Preventive Products and
+Maintenance Inc. (CPPMI)** — a family-owned manufacturer of COVERALL industrial paints,
+protective coatings and waterproofing products in Naic, Cavite, Philippines (since 2002), and a
+waterproofing and coating contractor for buildings, tanks and steel structures.
+
 Replaces the WordPress.com site at coverallincorporatedcom.wordpress.com.
 
-> Status: **all 9 build stages complete** — ready for go-live setup (see the checklist below).
-> See [docs/CHANGELOG.md](docs/CHANGELOG.md) for what each stage added.
+> **Status:** feature-complete and tested; awaiting go-live setup (see the
+> [checklist](#go-live-checklist)). What changed and when: [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
-The site has **no user accounts**. Customers order and inquire as guests; orders and leads are
-handed to CPPMI by email and to the CRM/HRIS application through a signed webhook and the
-`/api/v1` API ([docs/crm-integration.md](docs/crm-integration.md)).
+The site has **no user accounts** — customers order and inquire as guests. Orders and leads
+reach CPPMI by email and reach the CRM/HRIS through a signed webhook and the `/api/v1` API
+([docs/crm-integration.md](docs/crm-integration.md)).
+
+---
+
+## What the website offers
+
+### For customers
+
+- **Shop (71 products, 10 categories)** — latex paints, waterproofing, epoxy primers and
+  sealers, topcoats and floor coatings, high-temperature coatings, grouts and bonding, primers
+  and enamels, chlorinated rubber, marine coatings, solvents. Search by name or code (e.g.
+  `RP100`), filter by category and availability, sort by price or name.
+- **Per-color pricing** — White, Black or **Custom color**. Custom opens a pop-up with the
+  product's named colors and their prices, a color wheel for any other shade, and a field for a
+  color code or notes (e.g. RAL 5015). The product photo previews the chosen color. Colors not
+  on the list are made to order at the product's highest color price.
+- **Coverage calculator** — "How much do I need?" from the data-sheet coverage rate, area and
+  number of coats; one tap sets the quantity.
+- **Technical Data Sheets** — 32 PDF sheets, linked from each product and listed on their own
+  page.
+- **Paint systems** — recommended primer → topcoat systems for concrete roof decks, metal/GI
+  roofs, steel structures, floors, water tanks and hot surfaces.
+- **Basket and guest checkout** — 4 steps (details, delivery or free plant pick-up, payment,
+  review). Philippine address picker (Region → Province → City → Barangay), delivery fee by
+  zone, VAT-inclusive totals.
+- **Payment** — online via PayMongo (GCash, Maya, cards, QR Ph, online banking), bank transfer
+  with proof-of-payment upload, cash on delivery (Cavite, Metro Manila), pay on pick-up.
+- **Order page** — status, payment instructions, proof upload and a downloadable **PDF order
+  form**; confirmation and updates by email.
+- **Forms** — free **site inspection** booking (with photos), **quotation** request (multiple
+  products, drawings/BOQ), **Become an Agent** application and a **contact** form.
+- **"Message us" assistant** — a chat window that answers instantly from CPPMI's own
+  material only: product prices and colors, data-sheet details (drying time, mixing ratio, pot
+  life, coverage, thinner, packaging, surface preparation, application), recommended systems,
+  delivery areas and fees, payment, returns, inspections, the agent program, company profile,
+  contacts and office hours. If it doesn't know, it says so and offers email / call / message.
+  Delivery-time questions get the standard answer (depends on weather, order quantity and
+  production). No AI service and nothing stored.
+- **Company pages** — about (story, mission, vision, company profile PDF), services, projects
+  and clients, FAQ, contact (map, landlines, mobiles, email, hours), legal pages (privacy, terms
+  of sale, delivery and returns).
+
+### Agent Program
+
+"Become an Agent" (home page section + `/agents`): people refer waterproofing projects; CPPMI
+inspects, quotes and does the work; the agent earns a commission. Free to join. (Old `/dealers`
+links redirect here.)
+
+### For the CPPMI team
+
+- **Clear emails for every submission**, replying straight to the customer (Reply-To):
+
+  | Form / event        | Team subject                                                                 |
+  | ------------------- | ---------------------------------------------------------------------------- |
+  | Order placed        | `[Website Order] CPPMI-… — name · ₱total · payment · Delivery/Pick-up` + PDF |
+  | Paid online         | `[Website Order] PAID CPPMI-… — name · ₱total`                               |
+  | Bank proof uploaded | `[Website Order] Proof of payment to verify — CPPMI-… · name · ₱total`       |
+  | Site inspection     | `[Inspection Request] INS-… — name · type of work · address`                 |
+  | Quotation           | `[Quotation Request] QUO-… — name · first item +N more`                      |
+  | Agent application   | `[Agent Application] AGT-… — name · city`                                    |
+  | Contact form        | `[Website Inquiry] MSG-… — name · subject`                                   |
+
+  Customers receive "Order confirmed — your COVERALL order …" or "We received your … —
+  COVERALL reference …".
+
+- **CRM / HRIS back office** through `/api/v1` — orders, leads, payments, statuses (with
+  automatic customer emails), catalog and prices, delivery zones, settings, retries.
+
+### Company details shown on the site
+
+CPPMI Bldg 1, Coverall Compound, Brgy. Calubcob, Naic, Cavite 4100 · Landlines (02) 8664-8860,
+(02) 8475-4440 · Mobiles +63 917 362 4701, +63 916 679 4418, +63 947 576 8450 ·
+coverall.incorporated@gmail.com · Monday to Saturday, 7:00 AM – 4:00 PM. Single source:
+`src/config/site.ts`.
+
+---
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components) · TypeScript (strict) · Tailwind CSS 4 · shadcn/ui (Base UI)
-· Prisma 7 + PostgreSQL · Zod · react-hook-form · Zustand · Vercel Blob · Nodemailer
+Next.js 16 (App Router, Cache Components) · TypeScript (strict) · Tailwind CSS 4 · shadcn/ui
+(Base UI) · Prisma 7 + PostgreSQL · Zod · react-hook-form · Zustand · Vercel Blob · Nodemailer
 · @react-pdf/renderer · PayMongo · Vitest · Playwright
 
 ## Local setup
@@ -25,19 +104,19 @@ npm install                 # also runs `prisma generate`
 cp .env.example .env.local  # then fill in values
 npm run db:start            # local Postgres via `prisma dev` — keep this terminal open
 npm run db:migrate          # apply migrations (second terminal)
-npm run db:seed             # load the catalog, data sheets, photos, zones, settings
+npm run db:seed             # load the catalog, color prices, data sheets, photos, zones, settings
 npm run dev                 # http://localhost:3000
 ```
 
 `npm run db:start` prints a `postgres://…localhost:51214/…` URL — put it in `DATABASE_URL` and
-set `DATABASE_POOL_MAX="1"` in `.env.local` (the embedded dev database prefers one connection).
+set `DATABASE_POOL_MAX="1"` in `.env.local`. With that setting the app uses one connection and
+closes it as soon as it is idle: the embedded `prisma dev` database breaks for good after ~30
+connections are cut without a proper close.
 
-**If pages show `ConnectionClosed`:** the local `prisma dev` database has wedged (this happens
-when a process holding a connection is killed). Stop the `db:start` terminal, start it again,
-then restart `npm run dev`. If the browser keeps reloading in dev, stop the dev server, delete
-the `.next` folder and start it again. Neither issue affects production. With
-`DATABASE_POOL_MAX` set, `npm run build` prerenders with one worker so the local database
-isn't overloaded.
+**If pages show `ConnectionClosed` / "Connection terminated":** stop the `db:start` terminal,
+start it again, then restart `npm run dev`. If the browser keeps reloading in dev, stop the dev
+server, delete `.next` and start again. Neither affects production. With `DATABASE_POOL_MAX`
+set, `npm run build` prerenders with one worker.
 
 ## Scripts
 
@@ -54,47 +133,64 @@ isn't overloaded.
 ## Project layout
 
 ```
-prisma/                  schema.prisma, migrations/, seed.ts, data/build.ts (slugs, SKUs, variants)
-public/brand/            logos (+ light versions for dark backgrounds)
+prisma/                  schema.prisma, migrations/, seed.ts, data/build.ts (slugs, SKUs, variants, color prices)
+public/brand/            logos (original + light versions)
 public/docs/tds/         32 technical data sheets (PDF)
 public/docs/company/     company profile (PDF)
-public/images/products/  product photos (label-wrapped cans, generated — see below)
+public/images/           hero photo, products/ (label-wrapped can photos, generated)
 src/app/(site)/          public pages: home, shop, product, paint systems, services, projects,
-                         about, FAQ, contact, book inspection, request quote, agents, legal
+                         about, FAQ, contact, book inspection, request quote, agents, basket,
+                         checkout, order, legal
 src/app/(site)/_actions/ server actions for the inquiry forms (leads)
-src/components/          site chrome, product (card, visual, configurator, color picker),
-                         cart (drawer, button), forms (form kit), ui (shadcn primitives)
-src/config/              site.ts (company details), store.ts (VAT, zones, bank, uploads), nav.ts
-src/data/                catalog.ts (products, prices, colors, part counts),
+src/app/api/             chat (assistant), psgc (addresses), orders/[token]/pdf, webhooks/paymongo,
+                         cron (emails, CRM), v1 (back-office API)
+src/components/          site chrome (header, footer, "Message us" chat), product (card, visual,
+                         configurator, color picker), cart, forms (form kit), ui (shadcn primitives)
+src/config/              site.ts (company details, hours), store.ts (VAT, zones, bank, uploads), nav.ts
+src/data/                catalog.ts (products, prices, colors, per-color prices, paint systems),
                          technical-data-sheets.ts (TDS registry + cross-check notes),
-                         company-profile.ts
-src/lib/                 catalog.ts (cached DB reads), catalog-filter.ts, cart/, forms/schemas.ts,
-                         security/request-guard.ts (rate limit, Turnstile), uploads.ts,
+                         tds-facts.ts (data-sheet facts for the assistant), company-profile.ts
+src/lib/                 catalog.ts (cached DB reads), chat/ (assistant engine + knowledge),
+                         checkout/, orders/, payments/, email/ (templates, outbox), crm/, pdf/,
+                         forms/schemas.ts, security/request-guard.ts (rate limit, Turnstile),
                          references.ts (INS-/QUO-/AGT-/MSG- numbers), money.ts, pricing.ts
-tests/unit/              catalog, pricing, store config, storefront (cart, filters, forms, uploads)
+tests/unit/              catalog vs price list, chat, checkout, emails, payments, CRM, admin API,
+                         storefront
+tests/e2e/               Playwright purchase flow + page checks
 ```
 
-## Catalog data
+## Catalog and prices
 
-`src/data/catalog.ts` is the source of truth for products until the CRM takes over. The seed
-upserts everything (safe to re-run). Prices are in pesos there and stored as integer
-**centavos**; the range rule applies (White/Black = low end, Custom = high end).
+`src/data/catalog.ts` is the source of truth until the CRM takes over; the seed upserts
+everything (safe to re-run). Prices are pesos there and stored as integer **centavos**.
 
-- `parts: 2` marks two-component products (Part A + Part B). Ones confirmed by a data sheet are
-  commented "TDS shows Part A + Part B cans"; the rest are marked TODO for client confirmation.
-- `tds` links a product to a file in `public/docs/tds/`. Every sheet is registered in
-  `src/data/technical-data-sheets.ts` with its printed code/title, match status and notes.
+- **Swatch products** get White, Black and Custom Color variants. `price: [low, high]` sets the
+  defaults (White/Black = low, Custom = high); `colorPrices` overrides per color — `White` and
+  `Black` set those variants, a named color gets its own price (`ProductColor.priceCentavos`),
+  and any color not on the list pays the Custom (highest) price. Checkout always re-prices each
+  line on the server, including the named color's price.
+- Colors dropped from the price list are hidden (`isActive: false`), not deleted.
+- `parts: 2` marks two-component products (Part A + Part B). `tds` links a product to a file in
+  `public/docs/tds/`; every sheet is registered in `src/data/technical-data-sheets.ts`.
+- Current list: Nov 2026 price list ("Selling Price" main table). Unit tests check every product
+  and every listed color price against an independent transcription.
+
+## The "Message us" assistant
+
+`src/lib/chat/engine.ts` (pure, unit-tested) + `src/lib/chat/knowledge.ts` (builds the
+knowledge from the live database, settings and company files) + `POST /api/chat` (rate limited,
+40 questions / 10 min per IP). It recognises product codes however they are typed (`rp100`,
+`RP 100`, `C-RP100`), product names, Filipino price words (`magkano`, `presyo`), and topics
+(delivery, payment, returns, inspection, agent program, hours…). Data-sheet facts come from
+`src/data/tds-facts.ts`, produced by OCR of the PDFs and cleaned; values are as printed on the
+sheets. Edit that file to correct or add a fact.
 
 ## Product photos
 
-Each can product has `public/images/products/<slug>.webp`: the client's flat label artwork
-(green = single-part, blue Part A + red Part B = two-part) wrapped onto a rendered tinplate
-gallon can, with the product code printed in the label's white panel. Bagged products use the
-drawn sack illustration. The seed links an image when the file exists. Photos uploaded later
-(any other URL) are never touched by the seed.
-
-To regenerate after adding or changing products (Python 3.11+ with numpy,
-opencv-python-headless and Pillow):
+Each can product has `public/images/products/<slug>.webp`: the client's label artwork (green =
+single-part, blue Part A + red Part B = two-part) wrapped onto a rendered gallon can. Bagged
+products use a drawn sack. To regenerate (Python 3.11+ with numpy, opencv-python-headless,
+Pillow):
 
 ```bash
 npx tsx scripts/product-images/export-products.ts > scripts/product-images/products.json
@@ -104,178 +200,116 @@ npm run db:seed
 
 ## Checkout and orders
 
-`/basket` → `/checkout` (4 steps: details, delivery, payment, review) → `/order/<token>`.
+`/basket` → `/checkout` (details, delivery, payment, review) → `/order/<token>`.
 
-- **No prices from the browser are trusted.** The server reprices every line from the database,
-  re-checks availability and colors, merges duplicate lines, and computes VAT-inclusive
-  totals (`src/lib/checkout/rules.ts`, `src/lib/orders/place-order.ts`).
-- **Address:** Region → Province → City/Municipality → Barangay from the PSGC lists
-  (`/api/psgc`, cached for a week from psgc.gitlab.io). The server re-verifies the chain and
-  stores the 10-digit PSGC codes and names. Metro Manila has no province step.
-- **Delivery zones** (`DeliveryZone` table, seeded from `src/config/store.ts`): a province match
-  wins over a region match, so Cavite gets the Cavite rate. A zone with no fee (Visayas /
-  Mindanao) is "quoted after the order".
-- **Payment methods:** online (PayMongo, shown only when configured — Stage 5), bank transfer,
-  cash on delivery (zones that allow it), pay on pick-up.
-- **Order numbers** `CPPMI-YYYYMMDD-NNNN` (Philippine date, atomic daily counter). The
-  confirmation page is reached by an unguessable 32-character link token, not the order id.
+- **Nothing priced in the browser is trusted** — the server reprices every line, re-checks
+  availability and colors, merges duplicates and computes VAT-inclusive totals
+  (`src/lib/checkout/rules.ts`, `src/lib/orders/place-order.ts`).
+- **Address:** PSGC lists via `/api/psgc` (cached a week); the server re-verifies the chain.
+- **Delivery zones** (`DeliveryZone`, seeded from `src/config/store.ts`): province match beats
+  region match; a zone with no fee (Visayas / Mindanao) is quoted after the order.
+- **Order numbers** `CPPMI-YYYYMMDD-NNNN`; the order page uses an unguessable 32-character token.
 
 ## Payments (PayMongo)
 
-Online payment uses PayMongo **Checkout Sessions**: after placing an order the customer is sent
-to PayMongo's hosted page (GCash, Maya, cards, QR Ph, online banking — whatever is enabled on
-your PayMongo account). The order is marked paid **only by the signed webhook**, never by the
-customer returning to the site.
+PayMongo **Checkout Sessions**; the order is marked paid **only by the signed webhook**.
 
-Setup:
+1. Copy the secret and public keys into `PAYMONGO_SECRET_KEY` / `PAYMONGO_PUBLIC_KEY`
+   (`sk_test_…` = test mode, `sk_live_…` = live).
+2. Create a webhook to `https://<domain>/api/webhooks/paymongo` for
+   `checkout_session.payment.paid`; put the `whsk_…` secret in `PAYMONGO_WEBHOOK_SECRET`.
+3. "Pay online" appears only when both are set.
 
-1. In the PayMongo dashboard → Developers, copy the **secret** and **public** keys into
-   `PAYMONGO_SECRET_KEY` / `PAYMONGO_PUBLIC_KEY`. `sk_test_…` keys = test mode (no real
-   money); `sk_live_…` = live. The site detects the mode from the key.
-2. Create a webhook pointing to `https://<your-domain>/api/webhooks/paymongo` for the event
-   `checkout_session.payment.paid`, and put the returned `whsk_…` secret in
-   `PAYMONGO_WEBHOOK_SECRET`. (Create separate webhooks for test and live keys.)
-3. "Pay online" appears at checkout only when both the secret key and webhook secret are set.
-
-Safeguards: the webhook verifies the `Paymongo-Signature` HMAC (5-minute replay window),
-ignores events from the other mode, records every event once (`WebhookEvent`, unique per event
-id) in the same transaction as the order update, and only marks an order paid when the amount
-equals the order total — otherwise it flags the order "verifying" for a person to check.
-Checkout line items always add up to the order total or no session is created. Orders whose
-delivery fee is still to be quoted can't be paid online until the fee is set.
-
-**Bank transfer:** the order page shows the bank details (from the `bankAccounts` setting) and
-lets the customer upload a proof of payment (image/PDF ≤ 5 MB, stored privately); the order
-then shows "Proof received — verifying".
+The webhook verifies the HMAC signature (5-minute window), records each event once, and marks
+an order paid only when the amount equals the total (otherwise "verifying"). **Bank transfer:**
+the order page shows the bank details and accepts a proof of payment (image/PDF ≤ 5 MB, stored
+privately).
 
 ## Emails and the PDF order form
 
-| When                         | Customer gets                                        | CPPMI team gets                   |
-| ---------------------------- | ---------------------------------------------------- | --------------------------------- |
-| Order placed                 | Confirmation + PDF order form + payment instructions | New-order notice + PDF            |
-| Paid online (webhook)        | Payment received + PDF                               | "PAID" notice                     |
-| Bank-transfer proof uploaded | —                                                    | "Verify this proof" notice        |
-| Any inquiry form             | Acknowledgement with reference no.                   | Lead notice (Reply-To = customer) |
+Emails go into the `EmailLog` outbox, are sent right after the request (`after()`), and retry
+after 1, 5 and 30 minutes (Vercel Cron → `/api/cron/emails` with `CRON_SECRET`). Team
+recipients: `EMAIL_COMPANY_RECIPIENTS`. Subjects: see [For the CPPMI team](#for-the-cppmi-team).
 
-Emails go into the `EmailLog` outbox first and are sent right after the request (Next.js
-`after()`); failures retry after 1, 5 and 30 minutes, then the row is marked FAILED. Each row is
-claimed atomically, so nothing is sent twice. Vercel Cron calls `/api/cron/emails` every 10
-minutes (`vercel.json`) with `Authorization: Bearer $CRON_SECRET` to send retries.
+- **Gmail (default):** 2-Step Verification on coverall.incorporated@gmail.com → create an
+  **App Password** → put the 16 characters (no spaces) in `SMTP_PASSWORD`. Keep `EMAIL_FROM` on
+  that address. Antivirus "mail shields" that inspect outgoing mail (e.g. AVG) can block Gmail
+  on a local PC — hosting is not affected.
+- **Resend:** `EMAIL_PROVIDER="resend"`, `RESEND_API_KEY`, `EMAIL_FROM` on a verified domain.
+- **Development:** with no credentials, emails are saved to `storage/emails/` as `.html` (+ PDF)
+  for preview.
 
-Team recipients: `EMAIL_COMPANY_RECIPIENTS` (comma-separated).
-
-**Gmail setup (default):** turn on 2-Step Verification for coverall.incorporated@gmail.com,
-create an **App Password** (Google Account → Security → App passwords), and put the 16
-characters (no spaces) in `SMTP_PASSWORD`. Gmail sends as the signed-in address, so keep
-`EMAIL_FROM` on that address. **Resend** instead: set `EMAIL_PROVIDER="resend"`,
-`RESEND_API_KEY`, and an `EMAIL_FROM` on a domain verified in Resend.
-
-**Development:** with no email credentials, emails are not sent — each one is saved to
-`storage/emails/` as an `.html` file plus its PDF attachment so you can preview them.
-
-**PDF order form:** `/api/orders/<token>/pdf` (linked from the order page) and attached to
-order emails — letterhead, customer, delivery or pick-up, items, totals, bank details for
-transfers. Amounts read "PHP 1,250.00" (the PDF's built-in font has no peso sign).
+**PDF order form:** `/api/orders/<token>/pdf` — letterhead, customer, delivery (address,
+landmark, receiver) or pick-up, items with colors, totals, bank details.
 
 ## CRM / HRIS integration
 
-Full guide for the CRM developer: **[docs/crm-integration.md](docs/crm-integration.md)**.
+Full guide: **[docs/crm-integration.md](docs/crm-integration.md)**.
 
-- **Webhooks (site → CRM):** `order.created`, `order.paid`, `order.payment_proof_uploaded`
-  and the four `lead.*` events are POSTed as JSON to `CRM_WEBHOOK_URL`, signed with
-  `X-CPPMI-Signature` (HMAC-SHA256, `CRM_WEBHOOK_SECRET`). Stored in the `CrmEvent` outbox,
-  sent right after the request, retried after 1/5/30 minutes (`/api/cron/crm`).
-- **REST API (CRM → site):** `/api/v1/orders`, `/api/v1/leads`, `/api/v1/uploads` with
-  scoped API keys. The CRM can list and sync orders and leads, change order status (with
-  business rules and automatic customer emails), confirm bank-transfer/COD payments, set
-  quoted delivery fees and download private files.
-- **API keys:** `npm run api-key -- create "CRM/HRIS" orders:read,orders:write,leads:read,leads:write,uploads:read`
-  (printed once; only the hash is stored), `npm run api-key -- list`, `npm run api-key -- revoke <prefix>`.
-
-## Back office (no admin login)
-
-The CRM/HRIS is the back office. Besides orders and leads, `/api/v1` manages the store — see
-[docs/crm-integration.md](docs/crm-integration.md#back-office-catalog-settings-and-operations):
-
-- **Catalog:** show/hide products, availability, featured, quote-only, copy, coverage rates;
-  single or bulk price updates (a new price list in one call); factory colors.
-- **Settings:** bank accounts, minimum order, pick-up details, announcement bar, VAT.
-- **Delivery zones:** fees ("quoted" = `null`), COD, regions/provinces.
-- **Operations:** failed/pending email and CRM events, one-call retry.
-
-Changes appear on the website on the next page load (cache tags are revalidated with no
-stale window). Give each tool its own key with only the scopes it needs.
+- **Webhooks (site → CRM):** `order.created`, `order.paid`, `order.payment_proof_uploaded` and
+  `lead.*` events, signed `X-CPPMI-Signature` (HMAC-SHA256), retried via `/api/cron/crm`.
+  Agent applications arrive as `DEALER_APPLICATION` leads (`lead.dealer_applied`, `AGT-` refs).
+- **REST API (CRM → site):** orders, leads, uploads, catalog (prices, per-color prices,
+  availability), settings, delivery zones, operations — with scoped API keys
+  (`npm run api-key -- create "CRM/HRIS" orders:read,orders:write,…`).
 
 ## Analytics and cookies
 
-Google Analytics 4 (`NEXT_PUBLIC_GA4_ID`) and the Meta Pixel (`NEXT_PUBLIC_META_PIXEL_ID`) load
-**only after the visitor clicks "Accept analytics"** in the cookie banner (RA 10173). With no IDs
-set, no banner is shown and nothing loads. The choice is remembered; "Cookie settings" in the
-footer reopens the banner. Tracked events: page views, `add_to_cart`, `purchase` (once per
-order, on the order page) and `generate_lead` (inquiry forms).
+GA4 (`NEXT_PUBLIC_GA4_ID`) and Meta Pixel (`NEXT_PUBLIC_META_PIXEL_ID`) load only after
+"Accept analytics" (RA 10173). With no IDs set there is no banner and no "Cookie settings" link.
 
 ## Inquiry forms
 
-Book inspection, request a quote, agent application and contact all create a `Lead` with a
-reference number. Every form has a honeypot, a per-IP rate limit (5 per 10 minutes, stored
-hashed), optional Cloudflare Turnstile (`TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY`)
-and RA 10173 consent. Uploads: JPG/PNG/WebP/PDF, ≤ 5 MB, ≤ 5 files, type checked from the file
-bytes; stored privately in Vercel Blob (`BLOB_READ_WRITE_TOKEN`), or in the git-ignored
-`storage/` folder in development.
-
-## Money
-
-All prices are stored as integer **centavos** (₱1.00 = 100) and always recalculated on the
-server from the database. Prices kept in the browser basket are for display only.
+Inspection, quotation, agent and contact forms create a `Lead` with a reference number, a
+honeypot, a per-IP rate limit, optional Cloudflare Turnstile and RA 10173 consent. Uploads:
+JPG/PNG/WebP/PDF, ≤ 5 MB, ≤ 5 files, type-checked from the bytes; Vercel Blob in production,
+`storage/` in development.
 
 ## Testing
 
 ```bash
-npm run test         # 130 Vitest unit tests (catalog vs price list, pricing, checkout rules,
-                     # payments, emails, CRM signatures, API keys, status rules, validation)
-npm run test:e2e     # Playwright: builds, starts on :3100 and runs the purchase flow and
-                     # page checks on desktop Chrome and a Pixel 7
+npm run test         # 152 Vitest unit tests: catalog vs price list (incl. every color price),
+                     # pricing, checkout rules, payments, emails and subjects, chat assistant,
+                     # data-sheet facts, CRM signatures, API keys, status rules, validation
+npm run test:e2e     # Playwright: builds, starts on :3100, runs the purchase flow and page
+                     # checks on desktop Chrome and a Pixel 7
 ```
 
-The E2E test places a real order (`e2e.test@example.com`) — run it against a development or
-staging database only.
+The E2E test places a real order (`e2e.test@example.com`) — development or staging only.
+A full-site browser check (167 pages, 30 click-through flows on desktop and phone) was run on
+2026-11-28; see the changelog.
 
 ## Deploying to Vercel
 
-1. **Database:** create a hosted Postgres (Neon, Supabase or Vercel Postgres). Use the
-   **pooled** connection string as `DATABASE_URL`. Leave `DATABASE_POOL_MAX` empty.
-2. **Import the GitHub repo** in Vercel (framework: Next.js). Add every variable from
-   `.env.example` under Project → Settings → Environment Variables. Set
-   `NEXT_PUBLIC_SITE_URL` to the final address, e.g. `https://www.coverall.ph`.
-3. **Migrate and seed once** from your computer with the production `DATABASE_URL`:
-   `npx prisma migrate deploy`, then `SEED_ALLOW_PRODUCTION=true npm run db:seed`.
-   (Re-running the seed overwrites catalog prices with `src/data/catalog.ts` — after go-live,
-   change prices through the API instead.)
-4. **Storage:** create a Vercel Blob store and add `BLOB_READ_WRITE_TOKEN` (uploads fail
-   without it in production).
-5. **Crons** in `vercel.json` (`/api/cron/emails`, `/api/cron/crm`) need `CRON_SECRET`. Vercel's
-   Hobby plan only runs crons once a day; use Pro for the 10-minute retry schedule.
-6. **Domain:** Vercel → Project → Domains → add the domain, then create the DNS records Vercel
-   shows (an `A` record for the apex and a `CNAME` for `www`) at your registrar. HTTPS is
-   automatic. Point the old WordPress.com address to the new site with a redirect or a notice.
-7. **PayMongo webhook:** register `https://<domain>/api/webhooks/paymongo` (see Payments).
+1. **Database:** hosted Postgres (Neon, Supabase or Vercel Postgres); pooled URL in
+   `DATABASE_URL`; leave `DATABASE_POOL_MAX` empty.
+2. **Import the repo** in Vercel; add every variable from `.env.example`; set
+   `NEXT_PUBLIC_SITE_URL` to the final address.
+3. **Migrate and seed once:** `npx prisma migrate deploy`, then
+   `SEED_ALLOW_PRODUCTION=true npm run db:seed` (re-running overwrites catalog prices — after
+   go-live change prices through the API).
+4. **Storage:** Vercel Blob → `BLOB_READ_WRITE_TOKEN`.
+5. **Crons** (`vercel.json`) need `CRON_SECRET`; the 10-minute retry schedule needs Vercel Pro.
+6. **Domain:** add it in Vercel and create the DNS records it shows; HTTPS is automatic.
+7. **PayMongo webhook:** `https://<domain>/api/webhooks/paymongo`.
 
 ## Go-live checklist
 
-Placeholders and open questions still in the code (search for `TODO`):
+Search the code for `TODO` for the full list.
 
-- [ ] **Bank accounts** — real details (`PUT /api/v1/settings/bankAccounts`, or
-      `src/config/store.ts` before seeding). Currently placeholders.
+- [ ] **Bank accounts** — real details (`PUT /api/v1/settings/bankAccounts`). Placeholders now.
+- [ ] **Email sending** — Gmail App Password in the hosting settings; place a test order.
 - [ ] **Delivery fees** — confirm Cavite ₱500, Metro Manila ₱1,500, Rest of Luzon ₱3,000,
-      Visayas/Mindanao "quoted".
-- [ ] **Minimum order** (currently none) and **office hours** on the contact sidebar.
+      Visayas/Mindanao quoted.
 - [ ] **PayMongo** live keys + webhook secret; test one real payment.
-- [ ] **Gmail App Password** (or Resend) and `EMAIL_COMPANY_RECIPIENTS`.
-- [ ] **Cloudflare Turnstile** keys (spam protection), **GA4 / Meta Pixel** IDs (optional).
-- [ ] **Legal pages** — privacy policy, terms of sale, delivery & returns are drafts for
-      review.
-- [ ] **Product copy** — short descriptions are drafts; confirm the code mismatches
-      (200LV/C-120LV, 220E/C-383, IF/C-808IE, CRB 10HB/C-CR10) and the part counts marked TODO in
-      `src/data/catalog.ts`.
-- [ ] **Coverage rates** for the 20 newer data sheets (the calculator stays hidden until set).
-- [ ] **API key** for the CRM/HRIS: `npm run api-key -- create "CRM/HRIS" …`.
+- [ ] **Agent Program** — commission terms and perks (placeholders on the home page and `/agents`).
+- [ ] **Data sheets** — RP100 "To Recoat 45 hours" (likely 4–5 hours; left out of the assistant);
+      code mismatches 200LV/C-120LV, 220E/C-383, IF/C-808IE, CRB 10HB/C-CR10; coverage rates for
+      the newer sheets (the calculator stays hidden until set).
+- [ ] **Color swatches** — check on-screen shades (e.g. Cream, Rosiana) against color cards;
+      confirm whether Black is sold for Flat/Semi-Gloss/Gloss Latex (no Black price on the list).
+- [ ] **Home page photo** — AHU before/after photos to replace the rooftop-duct hero.
+- [ ] **Family story** on the home page ("Hi, we're Coverall") in the family's own words.
+- [ ] **Legal pages** (privacy, terms, delivery & returns) — drafts for review.
+- [ ] **Cloudflare Turnstile** keys; **GA4 / Meta Pixel** IDs (optional).
+- [ ] **API key** for the CRM/HRIS.
