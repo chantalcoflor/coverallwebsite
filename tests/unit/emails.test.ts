@@ -67,6 +67,28 @@ describe("email templates", () => {
     expect(e.html).toContain("confirm the delivery fee");
   });
 
+  it("company email carries the full delivery details", () => {
+    const { html } = newOrderCompanyEmail({
+      ...order,
+      customerType: "CONTRACTOR",
+      tin: "123-456-789",
+      landmark: "Beside the chapel",
+      siteContactName: "Pedro",
+      siteContactPhone: "0918 555 0202",
+      preferredDate: "2026-12-01",
+    });
+    for (const s of [
+      "Lot 1, Calubcob, Naic, Cavite",
+      "Contractor",
+      "TIN 123-456-789",
+      "Beside the chapel",
+      "Pedro · 0918 555 0202",
+      "2026-12-01",
+      "C-RP100",
+    ])
+      expect(html).toContain(s);
+  });
+
   it("lead emails carry the reference and details", () => {
     const lead = {
       reference: "INS-20261127-0001",

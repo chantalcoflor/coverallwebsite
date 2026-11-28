@@ -25,6 +25,12 @@ export async function loadOrderForEmail(orderId: string): Promise<OrderForEmail 
             .filter(Boolean)
             .join(", ")
         : null,
+    landmark: o.landmark,
+    siteContactName: o.siteContactName,
+    siteContactPhone: o.siteContactPhone,
+    preferredDate: o.preferredDate ? o.preferredDate.toISOString().slice(0, 10) : null,
+    customerType: o.customerType,
+    tin: o.tin,
     customerNotes: o.customerNotes,
     subtotalCentavos: o.subtotalCentavos,
     deliveryFeeCentavos: o.deliveryFeeCentavos,

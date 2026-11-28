@@ -3,6 +3,7 @@
  * renders in Gmail, Outlook and phone mail apps. Every customer-supplied value is escaped.
  */
 import { site } from "@/config/site";
+import { CUSTOMER_TYPES } from "@/lib/checkout/schema";
 
 export interface RenderedEmail {
   subject: string;
@@ -73,6 +74,14 @@ export interface OrderForEmail {
   fulfillment: "DELIVERY" | "PICKUP";
   paymentMethod: "PAYMONGO" | "BANK_TRANSFER" | "COD" | "PAY_ON_PICKUP";
   addressLine: string | null;
+  /** Delivery extras, shown to the company so the team can schedule the trip */
+  landmark?: string | null;
+  siteContactName?: string | null;
+  siteContactPhone?: string | null;
+  /** YYYY-MM-DD */
+  preferredDate?: string | null;
+  customerType?: keyof typeof CUSTOMER_TYPES | null;
+  tin?: string | null;
   customerNotes: string | null;
   subtotalCentavos: number;
   deliveryFeeCentavos: number | null;
@@ -147,7 +156,11 @@ function detailsBlock(o: OrderForEmail): string {
     o.fulfillment === "PICKUP" ? "Pick-up at our Naic, Cavite plant" : esc(o.addressLine ?? "");
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;background:${C.sand};border-radius:12px;"><tr><td style="padding:14px 16px;font-size:13px;line-height:1.6;">
 <strong>Customer:</strong> ${esc(o.customerName)}${o.company ? `, ${esc(o.company)}` : ""} · ${esc(o.email)} · ${esc(o.phone)}<br>
+${o.customerType ? `<strong>Customer type:</strong> ${esc(CUSTOMER_TYPES[o.customerType])}${o.tin ? ` · TIN ${esc(o.tin)}` : ""}<br>` : ""}
 <strong>${o.fulfillment === "PICKUP" ? "Pick-up" : "Delivery to"}:</strong> ${where}<br>
+${o.fulfillment === "DELIVERY" && o.landmark ? `<strong>Landmark / delivery notes:</strong> ${esc(o.landmark)}<br>` : ""}
+${o.fulfillment === "DELIVERY" && (o.siteContactName || o.siteContactPhone) ? `<strong>Receiver at site:</strong> ${esc([o.siteContactName, o.siteContactPhone].filter(Boolean).join(" · "))}<br>` : ""}
+${o.preferredDate ? `<strong>Preferred date:</strong> ${esc(o.preferredDate)}<br>` : ""}
 <strong>Payment:</strong> ${esc(PAYMENT_NAMES[o.paymentMethod])}
 ${o.customerNotes ? `<br><strong>Notes:</strong> ${esc(o.customerNotes)}` : ""}
 </td></tr></table>`;
